@@ -84,11 +84,17 @@ namespace EsportsManager.Leagues
         /// <summary>
         /// Rule 1: per lane the main-lane player with the highest effective rating; the current starter stays unless beaten by MORE
         /// than lineup_hysteresis (3). A lane without a main-lane player takes the best remaining player by that lane's score and
-        /// is remembered in <see cref="Club.NeedLanes"/>. Rosters below min_roster are first topped up by emergency signings.
+        /// is remembered in <see cref="Club.NeedLanes"/>. Players under talent.adult_age never start. Rosters below min_roster (or
+        /// missing an adult main-lane player) are first topped up by emergency signings; a full roster first releases a player
+        /// who is not needed (<see cref="LeagueWorld.ReleaseForRoom"/>).
         /// </summary>
         public void PickLineup(Club c)
         {
-            while (c.Team.Roster.Count < A.minRoster) _w.EmergencySign(c);
+            while (c.Team.Roster.Count < A.minRoster || _w.MissingLanes(c).Count > 0)
+            {
+                if (c.Team.Roster.Count >= A.maxRoster && !_w.ReleaseForRoom(c)) break;
+                _w.EmergencySign(c);
+            }
             var team = c.Team;
             var chosen = new Dictionary<string, Player>();
             var used = new HashSet<long>();
@@ -97,7 +103,7 @@ namespace EsportsManager.Leagues
                 Player best = null; float bestR = float.NegativeInfinity;
                 foreach (var p in team.Roster)
                 {
-                    if (p.MainLane != lane.id) continue;
+                    if (p.MainLane != lane.id || !team.CanStart(p)) continue;
                     float r = EffectiveRating(p);
                     if (r > bestR || (r == bestR && best != null && p.Id < best.Id)) { best = p; bestR = r; }
                 }
@@ -113,7 +119,7 @@ namespace EsportsManager.Leagues
                 if (chosen.ContainsKey(lane.id)) continue;
                 Player best = null;
                 foreach (var p in team.Roster)
-                    if (!used.Contains(p.Id) && (best == null || p.GetLaneScore(lane.id) > best.GetLaneScore(lane.id))) best = p;
+                    if (!used.Contains(p.Id) && team.CanStart(p) && (best == null || p.GetLaneScore(lane.id) > best.GetLaneScore(lane.id))) best = p;
                 if (best == null) continue;
                 chosen[lane.id] = best;
                 used.Add(best.Id);

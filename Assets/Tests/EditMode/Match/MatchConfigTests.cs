@@ -30,14 +30,14 @@ namespace EsportsManager.Tests.Matches
         private static void AssertLoads(string json) => Assert.DoesNotThrow(() => MatchConfigLoader.FromJson(json, MakePlayerConfig()));
 
         [Test] public void FromJson_EmptyText_Throws() => AssertLoadFails(" ", "empty");
-        [Test] public void FromJson_MissingKey_ThrowsNamingKey() => AssertLoadFails(Json("'k': 8, ", ""), "win_probability.k");
-        [Test] public void FromJson_UnknownKey_Throws() => AssertLoadFails(Json("'k': 8,", "'k': 8, 'extra': 1,"), "win_probability.extra");
-        [Test] public void FromJson_NonNumber_Throws() => AssertLoadFails(Json("'k': 8,", "'k': 'eight',"), "must be a number");
+        [Test] public void FromJson_MissingKey_ThrowsNamingKey() => AssertLoadFails(Json("'k': 12, ", ""), "win_probability.k");
+        [Test] public void FromJson_UnknownKey_Throws() => AssertLoadFails(Json("'k': 12,", "'k': 12, 'extra': 1,"), "win_probability.extra");
+        [Test] public void FromJson_NonNumber_Throws() => AssertLoadFails(Json("'k': 12,", "'k': 'eight',"), "must be a number");
         [Test] public void FromJson_FractionWhereIntExpected_Throws() => AssertLoadFails(Json("'regular_best_of': 3", "'regular_best_of': 3.5"), "whole number");
-        [Test] public void FromJson_NullValue_Throws() => AssertLoadFails(Json("'k': 8,", "'k': null,"), "null");
+        [Test] public void FromJson_NullValue_Throws() => AssertLoadFails(Json("'k': 12,", "'k': null,"), "null");
         [Test] public void FromJson_UnknownTacticName_Throws() => AssertLoadFails(Json("'beats': 'develop'", "'beats': 'rush'"), "unknown tactic 'rush'");
         [Test] public void FromJson_UnknownPhase_Throws() => AssertLoadFails(Json("'beats': 'early'", "'beats': 'dawn'"), "unknown phase 'dawn'");
-        [Test] public void FromJson_RemovedV3Key_Throws() => AssertLoadFails(Json("'k': 8,", "'k': 8, 'p_min': 0.1,"), "win_probability.p_min");
+        [Test] public void FromJson_RemovedV3Key_Throws() => AssertLoadFails(Json("'k': 12,", "'k': 12, 'p_min': 0.1,"), "win_probability.p_min");
 
         // ---- AC 13: mapping (4 kinds), with lane and dimension ids in the message
         [Test] public void Mapping_PhaseWithoutDimension_FailsNamingLane() => AssertLoadFails(Json("'late': ['healing']", "'late': []"), "support");
@@ -91,17 +91,17 @@ namespace EsportsManager.Tests.Matches
             Assert.IsTrue(c.Counters(MatchTactic.Develop, MatchTactic.Teamfight));
             Assert.IsTrue(c.Counters(MatchTactic.Teamfight, MatchTactic.Invade));
             Assert.AreEqual(2, c.noise.g0); Assert.AreEqual(6, c.noise.g1); Assert.AreEqual(0.3, c.noise.commandReduction);
-            Assert.AreEqual(8, c.winProbability.k); Assert.AreEqual(0.15, c.winProbability.pFloor);
+            Assert.AreEqual(12, c.winProbability.k); Assert.AreEqual(0.15, c.winProbability.pFloor);
             Assert.AreEqual(5, c.specialty.phaseFlatCap); Assert.AreEqual(0.5, c.specialty.starScaleMin); Assert.AreEqual(2, c.specialty.starScaleMax);
             Assert.AreEqual(0.7, c.specialty.sigmaScaleMin); Assert.AreEqual(1.3, c.specialty.sigmaScaleMax);
             Assert.AreEqual(0.5, c.report.minContribution); Assert.AreEqual(2, c.report.minReasons); Assert.AreEqual(3, c.report.maxReasons);
             Assert.AreEqual(0.05, c.report.evenThreshold); Assert.AreEqual(0.6, c.report.luckThreshold); Assert.AreEqual(0.5, c.report.tacticAdviceMin);
-            // Calendar, formats and prizes (numbers.md 4.18) unchanged.
+            // Calendar and formats (numbers.md 4.18); prizes = economy.md rev 4 F8 candidates (2026-11-03, pending the Story 014 long run).
             Assert.AreEqual(12, c.calendar.segmentsPerYear);
             CollectionAssert.AreEqual(new[] { 3, 6, 12 }, c.calendar.events.Select(e => e.afterSegment));
             Assert.AreEqual(3, c.format.regularBestOf); Assert.AreEqual(5, c.format.playoffBestOf); Assert.AreEqual(7, c.format.finalsFinalBestOf);
-            CollectionAssert.AreEqual(new long[] { 80000, 50000, 30000, 30000, 10000, 10000, 10000, 10000 }, c.format.splitPrizes);
-            CollectionAssert.AreEqual(new long[] { 300000, 180000, 90000, 90000 }, c.format.finalsPrizes);
+            CollectionAssert.AreEqual(new long[] { 150000, 100000, 60000, 60000, 20000, 20000, 20000, 20000 }, c.format.splitPrizes);
+            CollectionAssert.AreEqual(new long[] { 800000, 450000, 250000, 250000 }, c.format.finalsPrizes);
             Assert.AreEqual(60f, c.opponent.familiarityMin); Assert.AreEqual(80f, c.opponent.familiarityMax);
         }
 

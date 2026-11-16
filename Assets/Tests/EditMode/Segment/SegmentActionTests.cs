@@ -490,7 +490,26 @@ namespace EsportsManager.Tests.Segments
             var bench = _fx.AddBench(100);
             _fx.Run(new SegmentPlan());
             Assert.AreEqual(54f, S(0).Mood, Tol);
-            Assert.AreEqual(46f, bench.Mood, Tol);
+            Assert.AreEqual(48f, bench.Mood, Tol);
+        }
+
+        [Test]
+        public void Mood_BenchWithTrainingOrStream_NoBenchPenalty_RestStillCounts()
+        {
+            // Arrange
+            var trains = _fx.AddBench(100);
+            var streams = _fx.AddBench(101);
+            var rests = _fx.AddBench(102);
+            var plan = new SegmentPlan();
+            plan.Train(trains.Id, 0);
+            plan.Stream(streams.Id);
+            plan.Rest(rests.Id);
+            // Act
+            _fx.Run(plan);
+            // Assert
+            Assert.AreEqual(50f, trains.Mood, 0.2f, "training raises his market salary a little: small salary term only");
+            Assert.AreEqual(50f, streams.Mood, 0.2f);
+            Assert.AreEqual(48f, rests.Mood, Tol);
         }
 
         [Test]

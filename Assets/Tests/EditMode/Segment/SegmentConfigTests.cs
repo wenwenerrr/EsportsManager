@@ -17,7 +17,7 @@ namespace EsportsManager.Tests.Segments
             + "'stream':{'cap':2},"
             + "'business':{'weight_popularity':1.5,'weight_lane_score':0.5,'weight_looks':1,'max_probability':0.4,'base_amount':5000,'amount_per_popularity':100,'amount_per_looks':80,'random_range':0.2,'club_share':0.7,'heat_cap':1},"
             + "'sponsorship':{'base_chance':0,'weight_club_popularity':1,'weight_win_rate':1,'max_success_rate':0.8,'random_spread':0.1,'min_chance':0.05,'max_chance':0.9,'base_amount':6000,'amount_per_club_popularity':100,'duration_segments':4,'max_attempts_per_segment':3,'max_active_contracts':3},"
-            + "'mood':{'result':8,'play':4,'salary':10,'chemistry':5,'stress':6,'regression':0.05,'neutral':50,'high_stress_threshold':70,'random_range':0.15},"
+            + "'mood':{'result':8,'play':4,'bench_idle':2,'bench_floor':2,'salary':10,'chemistry':5,'stress':6,'regression':0.05,'neutral':50,'high_stress_threshold':70,'random_range':0.15},"
             + "'stress':{'training':6,'match':2,'loss':3,'business':4,'rest':15,'stream':3,'recovery':4,'random_range':0.1}}").Replace('\'', '"');
 
         private static string Json(string from, string to)
@@ -65,6 +65,7 @@ namespace EsportsManager.Tests.Segments
             Assert.AreEqual(3, c.sponsorship.maxActiveContracts);
             Assert.AreEqual(8f, c.mood.result);
             Assert.AreEqual(4f, c.mood.play);
+            Assert.AreEqual(2f, c.mood.benchIdle); Assert.AreEqual(2f, c.mood.benchFloor);
             Assert.AreEqual(10f, c.mood.salary);
             Assert.AreEqual(5f, c.mood.chemistry);
             Assert.AreEqual(6f, c.mood.stress);
@@ -152,6 +153,7 @@ namespace EsportsManager.Tests.Segments
             Assert.AreEqual(4f, c.stress.recovery);           // v3
             Assert.AreEqual(8f, c.mood.result);
             Assert.AreEqual(4f, c.mood.play);
+            Assert.AreEqual(2f, c.mood.benchIdle); Assert.AreEqual(2f, c.mood.benchFloor);
             Assert.AreEqual(10f, c.mood.salary);
             Assert.AreEqual(5f, c.mood.chemistry);
             Assert.AreEqual(6f, c.mood.stress);

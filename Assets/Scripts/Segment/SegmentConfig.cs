@@ -89,6 +89,10 @@ namespace EsportsManager.Segments
         public float result;
         /// <summary>m_play.</summary>
         public float play;
+        /// <summary>m_bench: the drop of a bench player without a training or stream point this segment.</summary>
+        public float benchIdle;
+        /// <summary>Floor of a bench player's bench + salary terms per segment (positive number; 0 = no floor).</summary>
+        public float benchFloor;
         /// <summary>m_salary.</summary>
         public float salary;
         /// <summary>m_chem.</summary>
@@ -193,6 +197,8 @@ namespace EsportsManager.Segments
             var m = mood;
             NonNegative("mood.result", m.result);
             NonNegative("mood.play", m.play);
+            NonNegative("mood.benchIdle", m.benchIdle);
+            NonNegative("mood.benchFloor", m.benchFloor);
             NonNegative("mood.salary", m.salary);
             NonNegative("mood.chemistry", m.chemistry);
             NonNegative("mood.stress", m.stress);

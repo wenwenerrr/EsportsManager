@@ -2,7 +2,7 @@ using EsportsManager.Leagues;
 
 namespace EsportsManager.UI
 {
-    /// <summary>Story 005 texts: transfer window, salary breakdown, champion fatigue, transfer news.</summary>
+    /// <summary>Story 005 / transfer.md rev 4 texts: transfer window and hub, salary breakdown, media, crisis, transfer news.</summary>
     public static partial class UiStrings
     {
         // ---- window frame
@@ -12,21 +12,24 @@ namespace EsportsManager.UI
         public const string XferContinue = "下一步";
         public const string XferUnanswered = "还有选手没有处理";
         public const string XferWatching = "其他俱乐部正在操作……";
-        public static readonly string[] XferSteps = { "更替", "重谈", "续约", "挖角", "三选一", "拍卖", "补签" };
+        public static readonly string[] XferSteps = { "退役", "更替", "续约", "挖角", "转会桌", "拍卖", "完成" };
         public const string XferRolloverFormat = "年度更替：{0} 人退役，{1} 名新人进入自由选手池；联赛工资指数 {2} → {3}";
         public const string XferNothing = "本步没有需要你处理的事项";
 
         // ---- salary breakdown
         public const string BreakdownFormat = "基础 {0} + 行情 {1} + 荣誉 {2} + 绝活 {3} + 年限 {4} = {5}";
 
-        // ---- renegotiation
-        public const string RenegTitle = "重谈：这些选手认为自己被低估了";
-        public const string RenegHint = "同意：年薪改为市场价，合同年限不变。拒绝：心情 −15、想转会，并在本转会期被自动挂牌";
-        public const string RenegLineFormat = "现年薪 {0} → 要求 {1}（合同剩 {2} 年）";
-        public const string Agree = "同意";
-        public const string Refuse = "拒绝";
-        public const string Agreed = "已同意";
-        public const string Refused = "已拒绝（将挂牌）";
+        // ---- retirement requests (talent.md rev 4)
+        public const string RetireTitle = "退役：这些老将想退役";
+        public const string RetireHint = "同意：转会期开始时退役。挽留：继续效力，年龄衰退照常、压力更容易升高、心情下降。卖掉：在本转会期挂牌拍卖（身价含年龄折扣）";
+        public const string RetireLineFormat = "评分 {0} · 身价 {1} · 合同剩 {2} 年";
+        public const string RetireForced = "到龄退役（33 岁）";
+        public const string RetireAgree = "同意";
+        public const string RetireRetain = "挽留";
+        public const string RetireSell = "卖掉";
+        public const string RetireAgreed = "将退役";
+        public const string RetireRetained = "已挽留";
+        public const string RetireSold = "将挂牌出售";
 
         // ---- renewal
         public const string RenewTitle = "续约：合同到期的选手";
@@ -38,14 +41,9 @@ namespace EsportsManager.UI
         public const string RenewOldFormat = "原年薪 {0}";
 
         // ---- poaching
-        public const string PoachTitle = "挖角：向其他俱乐部的首发报价";
-        public const string PoachHintFormat = "最多报价 {0} 次（已选 {1}）；转会费 = 身价 × 1.0–1.3，付得起才能报价。对方可以加薪留人";
         public const string PoachLineFormat = "{0} · 评分 {1} · 荣誉 {2} · 转会费 {3} · 来我队年薪 {4}";
-        public const string PoachRosterFull = "名单已满 8 人，不能再挖人";
         public const string PoachQueue = "报价";
-        public const string PoachUnqueue = "撤回";
-        public const string PoachNone = "现在没有你付得起的挖角对象";
-        public const string PoachStart = "发出报价并继续";
+        public const string PoachNone = "现在没有你付得起的挖角对象（或名单已满 8 人）";
         public const string PoachPopupTitle = "收到挖角报价";
         public const string PoachPopupBodyFormat = "{0} 想要 {1}（{2}）";
         public const string PoachFeeFormat = "转会费：{0}";
@@ -58,19 +56,42 @@ namespace EsportsManager.UI
         public const string SatisfactionOk = "合理";
         public const string SatisfactionHigh = "偏高";
 
-        // ---- three-choice
-        public const string XferChoiceTitle = "三选一：本转会期你要做什么？";
-        public const string ChoiceAuction = "参加拍卖会";
-        public const string ChoiceAuctionHint = "可以竞拍任意件；挂牌选手、2 名年度新人和 1 名成熟自由选手上拍";
-        public const string ChoiceScout = "全国选拔";
-        public const string ChoiceScoutHintFormat = "费用 {0}，生成 1 名 17–20 岁新人直接签入（3 年）；名单 8 人时不能选";
-        public const string ChoiceSell = "出售（挂牌）";
-        public const string ChoiceSellHint = "挂牌 1–2 名选手，不能竞拍；本年新签和分路唯一首发不能挂";
-        public const string ChoiceSellConfirmFormat = "挂牌 {0} 人";
-        public const string ChoiceSkip = "跳过";
+        // ---- hub (转会桌)
+        public const string ChoiceScout = "选拔";
+        public const string ChoiceScoutHintFormat = "费用 {0}，生成 1 名 16–19 岁新人直接签入（3 年）；评分要到新赛季才揭晓，年薪基本固定；每个位置每个转会期一次；未满 18 岁不能上场、年薪减半；入队时可改一次名";
+        public const string HubRosterFormat = "我的阵容 {0} / {1} 人（挂牌中的算作已离队）";
+        public const string HubLaneEmpty = "空缺";
+        public const string HubMinorTag = " · 未成年";
+        public const string HubListedTag = " · 挂牌中";
+        public const string HubNewTag = " · 新签";
+        public const string HubPlayerFormat = "评分 {0} · 身价 {1} · 年薪 {2}";
+        public const string HubPlayerHiddenFormat = "评分 ？ · 身价 ？ · 年薪 {0}（新赛季揭晓）";
+        public const string HubList = "挂牌拍卖";
+        public const string HubSetReserve = "设底价";
+        public const string HubUnlist = "撤回";
+        public const string HubFreeMarket = "自由市场卖";
+        public const string HubToLeague = "6 折卖联盟";
+        public const string Rename = "改名";
+        public const string RenameRefused = "改名失败：新人只能在入队时改一次名，名字不能为空、超过 12 个字或与其他选手重名";
+        public const string RenamedFormat = "已改名为 {0}";
+        public const string HubBlockedFormat = "还不能完成转会：名单 {0} 人（需要 5–8 人）；缺满 18 岁主分路选手的位置：{1}";
+        public const string HubFinish = "完成转会";
+        public const string HubTabPoach = "挖人";
+        public const string HubTabFree = "自由市场";
+        public const string HubTabScout = "全国选拔";
+        public const string HubTabAuction = "拍卖";
+        public const string HubPoachHint = "向 AI 首发报价，对方当场决定接受或加薪留人；每名选手每年只能被报价一次";
+        public const string HubFreeHint = "签下自由选手（2 年合同）；卖人：在左侧点「自由市场卖」，有 AI 想要就按身价立即成交";
+        public const string HubScoutedFormat = "已选拔 {0}（{1} 岁 · 潜力 {2}）";
+        public const string HubAuctionHint = "拍卖会每个转会期只能进入一次：先在左侧挂牌要卖的人并设底价，再进入。流拍的人转到自由市场按身价卖，还没人要就 6 折卖给联盟。不进入的话，完成转会时自动开拍（你不参与竞价）";
+        public const string HubAuctionDone = "本转会期的拍卖会已经结束";
+        public const string HubEnterAuction = "进入拍卖会";
+        public const string HubNoBuyerFormat = "自由市场上没有俱乐部想要 {0}：可以留下，或 6 折卖给联盟";
+        public const string HubSoldFormat = "{0} 在自由市场卖给 {1}，收入 ¥{2}";
+        public const string HubPoachDoneFormat = "挖角成功：{0} 从 {1} 加盟（转会费 ¥{2}）";
+        public const string HubPoachRetainedFormat = "{1} 加薪留住了 {0}（没有花转会费，¥{2}）";
         public const string ScoutNeedHigh = "这个位置比较缺人";
         public const string ScoutNeedLow = "不缺人";
-        public const string LotsPreview = "本次拍品（联赛）";
         public const string LotLineFormat = "{0} · {1} · {2} 岁 · 潜力 {3} · 身价 {4} · 起拍 {5}";
         public const string LotKindYouth = "新人";
         public const string LotKindFree = "自由";
@@ -94,16 +115,11 @@ namespace EsportsManager.UI
         public const string AuctionCantBid = "资金不足或名单已满 8 人，只能退出";
         public const string LeagueName = "联赛";
 
-        // ---- re-sign
-        public const string ResignTitle = "补签：从自由选手池签人（2 年合同）";
-        public const string ResignHintFormat = "名单 {0} 人（5–8 人）；空缺分路：{1}";
+        // ---- free agents
         public const string ResignNoMissing = "无";
         public const string ResignSign = "签下";
         public const string ResignLineFormat = "{0} · {1} · {2} 岁 · 评分 {3} · 潜力 {4} · 年薪 {5}";
-        public const string ResignFinish = "结束转会期";
-        public const string ResignBlocked = "名单少于 5 人或有空缺分路，不能结束转会期";
         public const string ResignMissingTag = "补空缺";
-        public const string RosterTitle = "我的名单";
 
         // ---- errors
         public static string XferError(TransferError e)
@@ -112,18 +128,17 @@ namespace EsportsManager.UI
             {
                 case TransferError.Funds: return "资金不足";
                 case TransferError.RosterFull: return "名单已满 8 人";
-                case TransferError.RosterGuard: return "挂牌后名单不能少于 5 人，也不能挂分路唯一的主分路首发";
-                case TransferError.IncompleteRoster: return ResignBlocked;
-                case TransferError.NotAllowed: return "这名选手现在不能这样处理（本年新签 / 已报价 / 已加薪留过 / 流拍锁定）";
-                case TransferError.OfferLimit: return "今年的挖角报价次数已用完";
+                case TransferError.RosterGuard: return "名单不能少于 5 人，也不能失去分路唯一的主分路首发";
+                case TransferError.IncompleteRoster: return "名单需要 5–8 人，五个位置都要有满 18 岁的主分路选手";
+                case TransferError.NotAllowed: return "这名选手现在不能这样处理（本年新签 / 已报价 / 已挂牌 / 已选拔过这个位置 / 锁定）";
+                case TransferError.AuctionDone: return "本转会期的拍卖会已经开过了";
+                case TransferError.NoBuyer: return "自由市场上没有俱乐部想要他";
                 case TransferError.Unanswered: return XferUnanswered;
                 case TransferError.BadYears: return "合同年限只能是 1–3 年";
                 default: return "现在不能这样操作";
             }
         }
 
-        public const string SellPick = "选择";
-        public const string SellPicked = "已选";
         public const string ListSeparator = "、";
         public const string EmptyLane = "—";
         public const string XferStepFormat = "{0} {1}";
@@ -157,17 +172,12 @@ namespace EsportsManager.UI
         public const string FiredTakenFormat = "你接手了 {0}，本赛季继续";
 
         // ---- auction results page
-        public const string StepNoDecision = "（本步没有做任何决定）";
-        public const string StepAgreeFormat = "{0}：同意重谈，新年薪 ¥{1}";
-        public const string StepRefuseFormat = "{0}：拒绝重谈（会挂牌并且心情下降）";
-        public const string StepRenewFormat = "{0}：续约 {1} 年，年薪 ¥{2}";
-        public const string StepReleaseFormat = "{0}：放走（进入自由球员池）";
-        public const string StepPoachFormat = "挖 {0}（{1}）：转会费 ¥{2}";
+        public const string StepNoDecision = "（拍卖会上没有你的交易）";
         public const string StepBoughtFormat = "买入 {0}：¥{1}";
         public const string StepSoldFormat = "卖出 {0} 给 {1}：¥{2}";
-        public const string StepUnsoldSaleFormat = "{0} 流拍，以 ¥{1} 卖给联盟";
+        public const string StepUnsoldSaleFormat = "{0} 流拍，自由市场也没人要，以 ¥{1} 卖给联盟";
+        public const string StepFreeMarketFormat = "{0} 流拍，转到自由市场卖给 {1}：¥{2}";
         public const string StepUnsoldKeptFormat = "{0} 流拍，因阵容人数或位置保护留队";
-        public const string StepSignedFormat = "签下 {0}：年薪 ¥{1}";
         public const string StepAuctionDone = "拍卖已结束";
         public const string StepAuctionNext = "查看拍卖结果并继续";
 
@@ -177,5 +187,7 @@ namespace EsportsManager.UI
         public const string NewsAuctionListedFormat = "{0} 从 {1} 买下挂牌选手 {2}（¥{3}）";
         public const string NewsForcedListingFormat = "{0} 被迫挂牌 {1}";
         public const string NewsRetainFormat = "{0} 加薪留住 {1}（拒绝了 {2} 的报价）";
+        public const string NewsFreeMarketFormat = "{0} 在自由市场从 {1} 买下 {2}（¥{3}）";
+        public const string NewsRetirementFormat = "{0} 的 {1} 退役";
     }
 }

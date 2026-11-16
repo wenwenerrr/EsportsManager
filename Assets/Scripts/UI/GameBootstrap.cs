@@ -158,11 +158,11 @@ namespace EsportsManager.UI
                 case DemoState.Standings: _ui.OpenStandings(); break;
                 case DemoState.News: _ui.OpenStandings(); break;
                 case DemoState.Opponent: RunEventDemo(DemoState.EventPrep); break;
-                case DemoState.XferReneg:
+                case DemoState.XferRetire:
                 case DemoState.XferRenew:
                 case DemoState.XferPoach:
                 case DemoState.XferOffer:
-                case DemoState.XferChoice:
+                case DemoState.XferHub:
                 case DemoState.XferAuction:
                 case DemoState.XferResign: TransferDemo.Run(_ui, _session, args.Demo); break;
                 case DemoState.Media: TransferDemo.Media(_ui, _session); break;

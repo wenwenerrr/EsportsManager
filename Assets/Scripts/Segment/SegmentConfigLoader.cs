@@ -47,7 +47,7 @@ namespace EsportsManager.Segments
                 },
                 mood = new MoodConfig
                 {
-                    result = dto.mood.result, play = dto.mood.play, salary = dto.mood.salary, chemistry = dto.mood.chemistry,
+                    result = dto.mood.result, play = dto.mood.play, benchIdle = dto.mood.bench_idle, benchFloor = dto.mood.bench_floor, salary = dto.mood.salary, chemistry = dto.mood.chemistry,
                     stress = dto.mood.stress, regression = dto.mood.regression, neutral = dto.mood.neutral,
                     highStressThreshold = dto.mood.high_stress_threshold, randomRange = dto.mood.random_range,
                 },
@@ -79,7 +79,7 @@ namespace EsportsManager.Segments
         }
         [Serializable] private class MoodDto
         {
-            public float result; public float play; public float salary; public float chemistry; public float stress;
+            public float result; public float play; public float bench_idle; public float bench_floor; public float salary; public float chemistry; public float stress;
             public float regression; public float neutral; public float high_stress_threshold; public float random_range;
         }
         [Serializable] private class StressDto

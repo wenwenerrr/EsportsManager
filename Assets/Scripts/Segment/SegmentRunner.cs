@@ -374,7 +374,7 @@ namespace EsportsManager.Segments
                     TrainingGainsHigh = PreviewGains(plan, p, _growth != null ? _growth.NoiseHigh : 1f),
                     FocusAfter = PreviewFocus(plan, p),
                     StressDelta = SegmentFormulas.StressDelta(_cfg, p, StressFor(ps, starter ? matches : 0, starter ? losses : 0, starter), 1f),
-                    MoodDelta = SegmentFormulas.MoodDelta(_cfg, p, MoodFor(p, starter, result, starters), 1f),
+                    MoodDelta = SegmentFormulas.MoodDelta(_cfg, p, MoodFor(p, starter, result, starters, ps), 1f),
                     LivestreamIncome = _team.LivestreamIncome(p, ps.StreamPoints),
                 };
                 live += pp.LivestreamIncome;
@@ -524,7 +524,7 @@ namespace EsportsManager.Segments
                 }
                 var si = StressFor(ps, pm, pl, starter); si.Rest = rest;
                 float stressDelta = SegmentFormulas.StressDelta(_cfg, p, si, stressR);
-                float moodDelta = SegmentFormulas.MoodDelta(_cfg, p, MoodFor(p, starter, pr, starters), moodR);
+                float moodDelta = SegmentFormulas.MoodDelta(_cfg, p, MoodFor(p, starter, pr, starters, ps), moodR);
                 p.Stress += stressDelta;
                 p.Mood += moodDelta;
                 p.AddObservation(_players.potential.observationPerSegment);
@@ -700,9 +700,9 @@ namespace EsportsManager.Segments
             Business = ps.BusinessPoints, Rest = ps.RestPoints, Streams = ps.StreamPoints,
         };
 
-        private MoodInputs MoodFor(Player p, bool starter, int result, List<Player> starters) => new MoodInputs
+        private MoodInputs MoodFor(Player p, bool starter, int result, List<Player> starters, PlayerSegmentSummary ps) => new MoodInputs
         {
-            Result = result, IsStarter = starter,
+            Result = result, IsStarter = starter, BenchBusy = !starter && ps.TrainPoints + ps.StreamPoints > 0,
             SalarySatisfaction = SalarySatisfactionSource != null ? SalarySatisfactionSource(p) : SalarySatisfaction(p), Compatibility = MeanCompatibility(p, starters),
         };
 

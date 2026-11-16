@@ -211,6 +211,7 @@ namespace EsportsManager.UI
                 r1.Add(tog);
             }
             else r1.Add(Tag(c.IsStarter ? UiStrings.Starter : UiStrings.Bench, c.IsStarter ? UiKit.Accent : UiKit.PanelLight));
+            if (c.OffLaneName != null) { var ol = Tag(string.Format(UiStrings.OffLaneTagFormat, c.OffLaneName), UiKit.Warn); ol.name = "off-lane-" + c.Id; r1.Add(ol); }
             bool onLeave = ui.IsOnLeave(c.Id);
             if (onLeave) { var lt = Tag(UiStrings.OnLeaveTag, UiKit.Warn); lt.name = "on-leave-" + c.Id; r1.Add(lt); }
             r1.Add(UiKit.Spacer());

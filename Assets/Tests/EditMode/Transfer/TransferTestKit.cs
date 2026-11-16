@@ -34,8 +34,8 @@ namespace EsportsManager.Tests.Transfer
 
         /// <summary>
         /// Answers the window's player decisions with simple defaults until it waits for <paramref name="target"/> (or ends):
-        /// agree to renegotiations, renew 1 year, no poach offers, retain when possible, skip the three-choice, exit lots,
-        /// finish re-signing (signing the best free agents first when the roster is incomplete).
+        /// retain retirees, renew 1 year, retain incoming offers when possible, exit lots; in the hub sign the best adult free
+        /// agents while the roster is incomplete, then finish.
         /// </summary>
         public static void AdvanceTo(TransferWindow win, LeagueWorld w, TransferWait target)
         {
@@ -45,8 +45,8 @@ namespace EsportsManager.Tests.Transfer
                 var me = w.Clubs[win.PlayerClubId];
                 switch (win.Waiting)
                 {
-                    case TransferWait.Renegotiation:
-                        foreach (var r in win.Renegotiations.Where(r => r.ClubId == me.Id && r.Agreed == null).ToList()) win.AnswerRenegotiation(r.Player.Id, true);
+                    case TransferWait.Retirement:
+                        foreach (var r in win.Retirements.Where(r => r.ClubId == me.Id && r.Answer == null).ToList()) win.AnswerRetirement(r.Player.Id, RetireAnswer.Retain);
                         break;
                     case TransferWait.Renewal:
                         foreach (var r in win.Renewals.Where(r => r.ClubId == me.Id && r.Years == null).ToList()) win.Renew(r.Player.Id, 1);
@@ -54,20 +54,25 @@ namespace EsportsManager.Tests.Transfer
                     case TransferWait.PoachResponse:
                         win.RespondPoach(!win.PendingIncoming.CanRetain);
                         break;
-                    case TransferWait.ThreeChoice: win.ChooseSkip(); break;
                     case TransferWait.AuctionBid: win.BidExit(); break;
-                    case TransferWait.AuctionReview: win.ConfirmAuction(); break;
-                    case TransferWait.Resign:
-                        while (win.CanFinish() != TransferError.None)
-                        {
-                            var miss = w.MissingLanes(me);
-                            var pick = win.SignablePool().FirstOrDefault(p => miss.Count == 0 || miss.Contains(p.MainLane));
-                            if (pick == null || win.SignFree(pick.Id) != TransferError.None) break;
-                        }
-                        win.FinishResign();
+                    case TransferWait.AuctionReview: win.ConfirmAuction(); continue;
+                    case TransferWait.Hub:
+                        FillRoster(win, w, me);
+                        win.Finish();
                         continue;
                 }
                 win.Continue();
+            }
+        }
+
+        /// <summary>In the hub: signs the best adult free agents (missing lanes first) until the player club may finish.</summary>
+        public static void FillRoster(TransferWindow win, LeagueWorld w, Club me)
+        {
+            for (int g = 0; g < 10 && win.CanFinish() != TransferError.None; g++)
+            {
+                var miss = win.PlayerMissingLanes();
+                var pick = win.SignablePool().FirstOrDefault(p => me.Team.CanStart(p) && (miss.Count == 0 || miss.Contains(p.MainLane)));
+                if (pick == null || win.SignFree(pick.Id) != TransferError.None) break;
             }
         }
     }

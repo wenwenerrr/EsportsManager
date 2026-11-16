@@ -4,24 +4,24 @@ using EsportsManager.Players;
 
 namespace EsportsManager.Leagues
 {
-    /// <summary>Steps of the transfer window in their fixed order (transfer.md Overview 1-8).</summary>
+    /// <summary>Steps of the transfer window in their order (transfer.md rev 4 Overview 1-7).</summary>
     public enum TransferStep
     {
-        /// <summary>1 yearly rollover (automatic).</summary>
-        Rollover = 0,
-        /// <summary>2 renegotiation (economy F6).</summary>
-        Renegotiation = 1,
+        /// <summary>1 retirement requests (after the finals, before the rollover).</summary>
+        Retirement = 0,
+        /// <summary>2 yearly rollover (automatic).</summary>
+        Rollover = 1,
         /// <summary>3 renewals of expired contracts.</summary>
         Renewal = 2,
-        /// <summary>4 poaching (two rounds in club id order).</summary>
+        /// <summary>4 AI poach offers (two rounds in club id order).</summary>
         Poaching = 3,
-        /// <summary>5 three-choice (auction / scouting / selling / skip).</summary>
-        ThreeChoice = 4,
-        /// <summary>6 multi-round open auction.</summary>
+        /// <summary>5 the transfer hub (free order for the player).</summary>
+        Hub = 4,
+        /// <summary>5a the auction (once per window; entered from the hub or at the finish).</summary>
         Auction = 5,
-        /// <summary>7 re-signing from the free pool.</summary>
-        Resign = 6,
-        /// <summary>8 the window is over (new year).</summary>
+        /// <summary>6 finish: AI scouting and re-signing.</summary>
+        Finish = 6,
+        /// <summary>7 the window is over (new year).</summary>
         Done = 7,
     }
 
@@ -30,37 +30,29 @@ namespace EsportsManager.Leagues
     {
         /// <summary>Nothing.</summary>
         None = 0,
-        /// <summary>Answer every renegotiation request.</summary>
-        Renegotiation,
+        /// <summary>Answer every retirement request (agree / retain / sell).</summary>
+        Retirement,
         /// <summary>Renew (1-3 years) or release every expired player.</summary>
         Renewal,
-        /// <summary>Optionally queue poach offers, then continue.</summary>
-        PoachTargets,
         /// <summary>Accept or retain an incoming offer.</summary>
         PoachResponse,
-        /// <summary>Pick auction / scouting / selling / skip.</summary>
-        ThreeChoice,
+        /// <summary>The transfer hub: list, sell, poach, sign, scout, enter the auction, or finish.</summary>
+        Hub,
         /// <summary>Raise / exit / auto-bid on the running lot.</summary>
         AuctionBid,
-        /// <summary>Sign free agents, then finish the window.</summary>
-        Resign,
-        /// <summary>The auction is over: the player confirms its summary (<see cref="TransferWindow.ConfirmAuction"/>) before re-signing.</summary>
+        /// <summary>The auction is over: the player confirms its summary (<see cref="TransferWindow.ConfirmAuction"/>).</summary>
         AuctionReview,
     }
 
-    /// <summary>The three-choice options (transfer.md step 5).</summary>
-    public enum WindowChoice
+    /// <summary>Answers to a retirement request (talent.md rev 4).</summary>
+    public enum RetireAnswer
     {
-        /// <summary>Not chosen yet.</summary>
-        None = 0,
-        /// <summary>Take part in the auction.</summary>
-        Auction,
-        /// <summary>National scouting (one new player for a lane).</summary>
-        Scout,
-        /// <summary>List 1-2 own players.</summary>
-        Sell,
-        /// <summary>Skip.</summary>
-        Skip,
+        /// <summary>He retires at the rollover.</summary>
+        Agree = 0,
+        /// <summary>He stays (挽留): mood drop, stress gain x retain_stress_mult.</summary>
+        Retain = 1,
+        /// <summary>He is listed for the auction when the hub opens.</summary>
+        Sell = 2,
     }
 
     /// <summary>Why a player action was refused.</summary>
@@ -78,29 +70,31 @@ namespace EsportsManager.Leagues
         Unanswered,
         /// <summary>Not enough funds.</summary>
         Funds,
-        /// <summary>Roster would exceed 8 (or the club is full).</summary>
+        /// <summary>Roster would exceed 8 (listed players count as gone).</summary>
         RosterFull,
-        /// <summary>The roster would end below 5, or a lane would lose its only main-lane starter.</summary>
+        /// <summary>(AI guards) the roster would end below 5, or a lane would lose its only main-lane starter.</summary>
         RosterGuard,
-        /// <summary>The roster has fewer than 5 players or a lane without a main-lane player.</summary>
+        /// <summary>Finish refused: fewer than 5 players or a lane without an adult main-lane player (listed players count as gone).</summary>
         IncompleteRoster,
-        /// <summary>Not allowed for this player (signed this year, already offered, retained before, locked lot ...).</summary>
+        /// <summary>Not allowed for this player (signed this year, already offered, retained before, locked lot, lane scouted ...).</summary>
         NotAllowed,
-        /// <summary>No more poach offers this year.</summary>
-        OfferLimit,
+        /// <summary>The auction already ran this window.</summary>
+        AuctionDone,
+        /// <summary>Free market: no AI club buys him (the player may withdraw or sell to the league).</summary>
+        NoBuyer,
     }
 
-    /// <summary>A renegotiation request (economy F6).</summary>
-    public sealed class RenegotiationRequest
+    /// <summary>A retirement request (talent.md rev 4 退役请求).</summary>
+    public sealed class RetirementCase
     {
         /// <summary>Club and player.</summary>
         public int ClubId; public Player Player;
-        /// <summary>Current salary and the market salary he asks (F1, no random, year factor 1).</summary>
-        public long Current, Market;
-        /// <summary>Breakdown of the market salary.</summary>
-        public SalaryBreakdown Breakdown;
-        /// <summary>null = open, true agreed, false refused.</summary>
-        public bool? Agreed;
+        /// <summary>True at the mandatory age: notice only, he retires.</summary>
+        public bool Forced;
+        /// <summary>Value (with the age discount) when asked, for the sell option.</summary>
+        public long Value;
+        /// <summary>null = open; the answer (forced cases are <see cref="RetireAnswer.Agree"/>).</summary>
+        public RetireAnswer? Answer;
     }
 
     /// <summary>An expired contract (step 3).</summary>
@@ -118,14 +112,14 @@ namespace EsportsManager.Leagues
         public int? Years;
     }
 
-    /// <summary>A poach offer (step 4).</summary>
+    /// <summary>A poach offer (step 4, or the player's poach in the hub with round 0).</summary>
     public sealed class PoachOffer
     {
-        /// <summary>Round (1-based), buyer, seller and the player.</summary>
+        /// <summary>Round (1-based; 0 = the player's hub offer), buyer, seller and the player.</summary>
         public int Round, BuyerId, SellerId; public Player Player;
         /// <summary>Fee = value x U(1.0, 1.3).</summary>
         public long Fee;
-        /// <summary>His salary at the buyer (signing salary, 2 years) and the retain salary: max(current salary, buyer salary x 1.1) (user decision 2026-10-29).</summary>
+        /// <summary>His salary at the buyer (signing salary, 2 years) and the retain salary: max(current salary, buyer salary x 1.1).</summary>
         public long NewSalary, RetainSalary;
         /// <summary>Value and salary satisfaction at the time of the offer (pop-up).</summary>
         public long Value; public float Satisfaction;
@@ -146,16 +140,18 @@ namespace EsportsManager.Leagues
         Free = 2,
     }
 
-    /// <summary>One auction lot and its bidding state (step 6).</summary>
+    /// <summary>One auction lot and its bidding state (step 5a).</summary>
     public sealed class AuctionLot
     {
         /// <summary>The player.</summary>
         public Player Player;
         /// <summary>Kind and seller (-1 = the league).</summary>
         public LotKind Kind; public int SellerId = -1;
-        /// <summary>True when the listing was forced (refused renegotiation / debt).</summary>
+        /// <summary>True when the listing was forced (debt over the line).</summary>
         public bool Forced;
-        /// <summary>F2 start price and the current price (rounded to 100).</summary>
+        /// <summary>True for a retiree his club chose to sell.</summary>
+        public bool Retiree;
+        /// <summary>Start price (F2, or the player's reserve for his listings) and the current price (rounded to 100).</summary>
         public long StartPrice, Price;
         /// <summary>Top bidder club id, -1 none.</summary>
         public int TopBidder = -1;
@@ -173,35 +169,48 @@ namespace EsportsManager.Leagues
         public bool Sold => Finished && TopBidder >= 0;
     }
 
+    /// <summary>A completed sale outside the auction bidding (free market F5 or the league at the fire-sale price).</summary>
+    public sealed class MarketSale
+    {
+        /// <summary>Seller, buyer (-1 = the league) and the player.</summary>
+        public int SellerId, BuyerId = -1; public Player Player;
+        /// <summary>Price paid.</summary>
+        public long Price;
+        /// <summary>True when it followed an unsold auction listing.</summary>
+        public bool AfterAuction;
+    }
+
     /// <summary>
-    /// The transfer window (design/gdd/transfer.md rev 3; economy.md rev 3 F3/F6/F7; talent.md rev 3; Python reference
-    /// tools/sim/sim5.py transfer_window with fixG + the approved changes: up to 2 poach offers per AI in two id-order rounds,
-    /// 8 youth a year). Every club follows the same rules; the AI decides by the documented rules and the player club (unless
-    /// <c>playerClubId</c> is -1 = autopilot / warm-up) answers through the public methods. <see cref="Continue"/> runs until the
-    /// next player decision (<see cref="Waiting"/>) or the end. Shared-pool operations run in club id order; every random draw is
-    /// keyed (league.md 随机数), so a player's choice never changes an AI draw.
+    /// The transfer window (design/gdd/transfer.md rev 4; economy.md rev 4 F3/F4/F6/F7; talent.md rev 4; league.md rev 4 AI 转会期).
+    /// Retirement requests, the rollover, renewals and the AI poach rounds run in order; then the transfer hub, where the player
+    /// acts in any order (list with a reserve, sell on the free market, poach, sign free agents, scout each lane once, enter the
+    /// auction once) and only "完成转会" checks the roster. Every club follows the same rules; the AI decides by the documented
+    /// rules and the player club (unless <c>playerClubId</c> is -1 = autopilot / warm-up) answers through the public methods.
+    /// <see cref="Continue"/> runs until the next player decision (<see cref="Waiting"/>) or the end. Shared-pool operations run
+    /// in club id order; every random draw is keyed (league.md 随机数), so a player's choice never changes an AI draw.
     /// </summary>
     public sealed class TransferWindow
     {
         private readonly LeagueWorld _w;
         private readonly int _player;
         private readonly HashSet<long> _youth = new HashSet<long>();
-        private readonly List<long> _playerPoachQueue = new List<long>();
+        private readonly HashSet<long> _noBuyer = new HashSet<long>();
         private int _poachRound = 1, _poachIndex;
         private int _lotIndex;
-        private int _resignIndex;
         private PoachOffer _incoming;
-        private bool _poachStarted, _choicesDone, _auctionConfirmed;
+        private bool _retirementsOpened, _hubOpened, _auctionStarted, _auctionDone, _playerSeated, _auctionReviewed, _finishRequested;
 
         /// <summary>Listed players nobody bought that were sold to the league at the end of the auction (club id, player, price).</summary>
         public List<(int ClubId, Player Player, long Price)> UnsoldSales { get; } = new List<(int, Player, long)>();
-        /// <summary>Listed players nobody bought that stayed because of the roster / last-in-lane guard (club id, player).</summary>
+        /// <summary>Listed AI players nobody bought that stayed because of the roster / last-in-lane guard (club id, player).</summary>
         public List<(int ClubId, Player Player)> UnsoldKept { get; } = new List<(int, Player)>();
+        /// <summary>Free-market sales (F5) and sales to the league, in order.</summary>
+        public List<MarketSale> MarketSales { get; } = new List<MarketSale>();
 
         /// <summary>The window's year (the year that just ended; keys use it).</summary>
         public int Year { get; }
         /// <summary>Current step.</summary>
-        public TransferStep Step { get; private set; } = TransferStep.Rollover;
+        public TransferStep Step { get; private set; } = TransferStep.Retirement;
         /// <summary>What the player has to do now.</summary>
         public TransferWait Waiting { get; private set; }
         /// <summary>The player club id (-1 = autopilot / all AI).</summary>
@@ -210,25 +219,21 @@ namespace EsportsManager.Leagues
         public double WageIndexBefore, WageIndexAfter;
         /// <summary>League income / (wages + event expenses) of the ended year (F3 R).</summary>
         public double LeagueRatio;
+        /// <summary>Retirement requests of every club.</summary>
+        public List<RetirementCase> Retirements { get; } = new List<RetirementCase>();
         /// <summary>Players who retired this window.</summary>
         public List<Player> Retired { get; } = new List<Player>();
         /// <summary>Generated youth and free agents.</summary>
         public List<Player> NewPlayers { get; } = new List<Player>();
-        /// <summary>Renegotiation requests of every club.</summary>
-        public List<RenegotiationRequest> Renegotiations { get; } = new List<RenegotiationRequest>();
         /// <summary>Expired contracts of every club.</summary>
         public List<RenewalCase> Renewals { get; } = new List<RenewalCase>();
-        /// <summary>Every poach offer made.</summary>
+        /// <summary>Every poach offer made (AI rounds and the player's hub offers).</summary>
         public List<PoachOffer> Offers { get; } = new List<PoachOffer>();
-        /// <summary>The three-choice of every club (scout lane in <see cref="ScoutLanes"/>).</summary>
-        public Dictionary<int, WindowChoice> Choices { get; } = new Dictionary<int, WindowChoice>();
-        /// <summary>Scouting lane per club and the scouted player.</summary>
-        public Dictionary<int, string> ScoutLanes { get; } = new Dictionary<int, string>();
-        /// <summary>Scouted players per club.</summary>
-        public Dictionary<int, Player> Scouted { get; } = new Dictionary<int, Player>();
-        /// <summary>Auction lots in auction order (league lots exist from the start of step 5; listings are added after the choices).</summary>
+        /// <summary>Scouted players (club id, lane, player) in order.</summary>
+        public List<(int ClubId, string Lane, Player Player)> Scouted { get; } = new List<(int, string, Player)>();
+        /// <summary>Auction lots in auction order (built when the hub opens; the player may add / remove listings until the auction runs).</summary>
         public List<AuctionLot> Lots { get; } = new List<AuctionLot>();
-        /// <summary>Re-signings (club id, player) in order.</summary>
+        /// <summary>Free-agent signings (club id, player) in order (player hub signings and AI re-signs).</summary>
         public List<(int ClubId, Player Player)> Resigned { get; } = new List<(int, Player)>();
 
         private LeagueConfig Cfg => _w.Config;
@@ -248,6 +253,11 @@ namespace EsportsManager.Leagues
         private bool IsPlayer(Club c) => Active && c.Id == _player;
         private Club Player => _player >= 0 ? _w.Clubs[_player] : null;
 
+        /// <summary>True once the auction has run this window (no more listings; the hub's auction entry is closed).</summary>
+        public bool AuctionDone => _auctionDone;
+        /// <summary>True when the player club bids in the auction (it entered it from the hub).</summary>
+        public bool PlayerSeated => _playerSeated;
+
         /// <summary>
         /// Hands the player club's remaining decisions to the AI rules (scripted auto-play, tests) and runs the window to the end.
         /// </summary>
@@ -255,13 +265,17 @@ namespace EsportsManager.Leagues
         {
             if (Step == TransferStep.Done) return;
             var me = Player;
+            bool inHub = Step == TransferStep.Hub;
             _handedOver = true;
             if (me != null)
             {
-                foreach (var r in Renegotiations) if (r.ClubId == me.Id && r.Agreed == null) Answer(r, me.Team.Funds >= _w.Ai.Floor(me) && me.Team.LaneOf(r.Player) != null);
+                foreach (var r in Retirements) if (r.ClubId == me.Id && r.Answer == null) ApplyRetireAnswer(r, AiRetireAnswer(me, r.Player));
                 foreach (var r in Renewals) if (r.ClubId == me.Id && r.Years == null) DecideAiRenewal(me, r);
                 if (PendingIncoming != null) Resolve(_incoming, AiPoachResponse(me, _incoming));
+                if (inHub && !_auctionStarted) AiListings(me);
             }
+            _finishRequested = true;
+            _playerSeated = false;
             Waiting = TransferWait.None;
             Continue();
         }
@@ -278,13 +292,13 @@ namespace EsportsManager.Leagues
             {
                 switch (Step)
                 {
+                    case TransferStep.Retirement:
+                        if (!_retirementsOpened) { _retirementsOpened = true; OpenRetirements(); }
+                        if (Open(Retirements, r => r.Answer == null)) return Wait(TransferWait.Retirement);
+                        Step = TransferStep.Rollover;
+                        break;
                     case TransferStep.Rollover:
                         Rollover();
-                        Step = TransferStep.Renegotiation;
-                        OpenRenegotiation();
-                        break;
-                    case TransferStep.Renegotiation:
-                        if (Open(Renegotiations, r => r.Agreed == null)) return Wait(TransferWait.Renegotiation);
                         Step = TransferStep.Renewal;
                         OpenRenewals();
                         break;
@@ -292,32 +306,28 @@ namespace EsportsManager.Leagues
                         if (Open(Renewals, r => r.Years == null)) return Wait(TransferWait.Renewal);
                         FinishRenewals();
                         Step = TransferStep.Poaching;
-                        if (Active) { Waiting = TransferWait.PoachTargets; return TransferError.None; }
                         break;
                     case TransferStep.Poaching:
-                        if (Waiting == TransferWait.PoachTargets) Waiting = TransferWait.None;
                         if (_incoming != null && _incoming.Accepted == null) return Wait(TransferWait.PoachResponse);
-                        _poachStarted = true;
                         if (!RunPoachRounds()) return Wait(TransferWait.PoachResponse);
-                        Step = TransferStep.ThreeChoice;
-                        BuildLeagueLots();
-                        if (Active && Choices.Count == 0) { Waiting = TransferWait.ThreeChoice; return TransferError.None; }
+                        Step = TransferStep.Hub;
                         break;
-                    case TransferStep.ThreeChoice:
-                        if (Active && !Choices.ContainsKey(_player)) return Wait(TransferWait.ThreeChoice);
+                    case TransferStep.Hub:
+                        if (!_hubOpened) { _hubOpened = true; OpenHub(); }
+                        if (Active && !_finishRequested) return Wait(TransferWait.Hub);
                         Waiting = TransferWait.None;
-                        if (!_choicesDone) { RunChoices(); _choicesDone = true; }
-                        Step = TransferStep.Auction;
+                        if (!_auctionStarted) { StartAuction(false); break; }
+                        Step = TransferStep.Finish;
                         break;
                     case TransferStep.Auction:
                         if (!RunAuction()) return Wait(TransferWait.AuctionBid);
-                        if (Active && !_auctionConfirmed && PlayerInAuction) return Wait(TransferWait.AuctionReview);
+                        if (!_auctionDone) { _auctionDone = true; ResolveUnsold(); }
+                        if (Active && !_auctionReviewed && PlayerInAuction) return Wait(TransferWait.AuctionReview);
                         Waiting = TransferWait.None;
-                        Step = TransferStep.Resign;
+                        Step = _finishRequested || !Active ? TransferStep.Finish : TransferStep.Hub;
                         break;
-                    case TransferStep.Resign:
-                        if (!RunResign()) return Wait(TransferWait.Resign);
-                        FinishWindow();
+                    case TransferStep.Finish:
+                        RunFinish();
                         Step = TransferStep.Done;
                         Waiting = TransferWait.None;
                         _w.CloseWindow();
@@ -330,23 +340,23 @@ namespace EsportsManager.Leagues
 
         private TransferError Wait(TransferWait w) { Waiting = w; return TransferError.None; }
 
-        /// <summary>True when the player club took part in the auction (chose it, or listed players).</summary>
+        /// <summary>True when the player club took part in the auction (it bid, or it had listings).</summary>
         public bool PlayerInAuction
         {
             get
             {
                 if (_player < 0) return false;
-                if (Choices.TryGetValue(_player, out var ch) && (ch == WindowChoice.Auction || ch == WindowChoice.Sell)) return true;
+                if (_playerSeated) return true;
                 foreach (var l in Lots) if (l.SellerId == _player) return true;
                 return false;
             }
         }
 
-        /// <summary>The player confirms the auction summary; the window runs on to re-signing.</summary>
+        /// <summary>The player confirms the auction summary; the window returns to the hub (or finishes).</summary>
         public TransferError ConfirmAuction()
         {
             if (Waiting != TransferWait.AuctionReview) return TransferError.WrongStep;
-            _auctionConfirmed = true;
+            _auctionReviewed = true;
             Waiting = TransferWait.None;
             return Continue();
         }
@@ -357,7 +367,57 @@ namespace EsportsManager.Leagues
             return false;
         }
 
-        // ================================================================== 1. rollover
+        // ================================================================== 1. retirement requests (talent.md rev 4)
+
+        private void OpenRetirements()
+        {
+            foreach (var c in _w.Clubs)
+                foreach (var p in c.Team.Roster)
+                {
+                    long pid = p.Id;
+                    var req = _w.Talent.RetireRequestOf(p, () => _w.Keys.U01("retire", Year, pid));
+                    if (req == RetireRequest.None) continue;
+                    var rc = new RetirementCase { ClubId = c.Id, Player = p, Forced = req == RetireRequest.Forced, Value = (long)Math.Round(Eco.Value(p)) };
+                    Retirements.Add(rc);
+                    if (rc.Forced) rc.Answer = RetireAnswer.Agree;
+                    else if (!IsPlayer(c)) ApplyRetireAnswer(rc, AiRetireAnswer(c, p));
+                }
+        }
+
+        /// <summary>
+        /// AI answer (league.md AI 转会期): the lane's only adult main-lane player -> retain; else value (with the age discount)
+        /// >= ai_sell_min and the roster keeps >= 5 after listing -> sell; else agree.
+        /// </summary>
+        public RetireAnswer AiRetireAnswer(Club c, Player p)
+        {
+            if (SoleAdultMain(c, p)) return RetireAnswer.Retain;
+            if (Eco.Value(p) >= X.aiSellMin && c.Team.Roster.Count - 1 >= Cfg.ai.minRoster) return RetireAnswer.Sell;
+            return RetireAnswer.Agree;
+        }
+
+        private void ApplyRetireAnswer(RetirementCase rc, RetireAnswer a)
+        {
+            rc.Answer = a;
+            var p = rc.Player;
+            if (a == RetireAnswer.Retain)
+            {
+                var t = Cfg.talent;
+                p.Mood -= t.retainMoodDrop;
+                p.RetainStressMult = t.retainStressMult;
+            }
+            else if (a == RetireAnswer.Sell) _w.Market(p).RetireSellYear = Year;
+        }
+
+        /// <summary>The player answers a retirement request of his club (forced ones are already answered).</summary>
+        public TransferError AnswerRetirement(long playerId, RetireAnswer answer)
+        {
+            if (Step != TransferStep.Retirement) return TransferError.WrongStep;
+            foreach (var r in Retirements)
+                if (r.ClubId == _player && r.Player.Id == playerId && r.Answer == null) { ApplyRetireAnswer(r, answer); return TransferError.None; }
+            return TransferError.Unknown;
+        }
+
+        // ================================================================== 2. rollover
 
         private void Rollover()
         {
@@ -366,11 +426,14 @@ namespace EsportsManager.Leagues
             foreach (var c in _w.Clubs) all.AddRange(c.Team.Roster);
             all.AddRange(_w.FreeAgents);
             foreach (var p in all) _w.Growth.AdvanceYear(p);
+            var agreed = new HashSet<long>();
+            foreach (var r in Retirements) if (r.Answer == RetireAnswer.Agree) agreed.Add(r.Player.Id);
             foreach (var c in _w.Clubs)
                 foreach (var p in new List<Player>(c.Team.Roster))
                 {
-                    long pid = p.Id;
-                    if (_w.Talent.RetiresSigned(p, () => _w.Keys.U01("ret", Year, pid))) { c.Team.RemovePlayer(p); Retired.Add(p); }
+                    if (!agreed.Contains(p.Id) && !_w.Talent.MustRetire(p)) continue;
+                    c.Team.RemovePlayer(p); Retired.Add(p);
+                    _w.AddNews(new NewsItem { Kind = NewsKind.Retirement, ClubId = c.Id, PlayerName = p.Name });
                 }
             foreach (var p in new List<Player>(_w.FreeAgents))
             {
@@ -399,67 +462,45 @@ namespace EsportsManager.Leagues
             Eco.WageIndex = Eco.NextWageIndex(Eco.WageIndex, LeagueRatio);
             WageIndexAfter = Eco.WageIndex;
             _w.WageIndexHistory.Add(WageIndexAfter);
+            // economy F6 rev 4: no renegotiation; "wants a transfer" = underpaid and unhappy, re-checked every window
+            foreach (var c in _w.Clubs) foreach (var p in c.Team.Roster) _w.Market(p).WantsTransfer = Eco.WantsTransfer(p);
             foreach (var c in _w.Clubs) Lineup(c);
             _w.Invalidate();
         }
 
-        // The AI picks its lineup by rule 1; the player club keeps its starters and only fills empty lanes.
+        // The AI picks its lineup by rule 1; the player club keeps its main-lane starters, gives a lane played off-lane back to an
+        // adult main-lane player of the roster, then fills empty lanes (adults only).
         private void Lineup(Club c)
         {
             if (!IsPlayer(c)) { if (c.Team.Roster.Count > 0) _w.Ai.PickLineup(c); return; }
             var team = c.Team;
             foreach (var lane in _w.Players.lanes)
             {
-                if (team.GetStarter(lane.id) != null) continue;
+                var cur = team.GetStarter(lane.id);
+                if (cur != null && cur.MainLane == lane.id && team.CanStart(cur)) continue;
+                Player owner = null;
+                foreach (var p in team.Roster)
+                    if (p.MainLane == lane.id && team.CanStart(p) && (owner == null || p.GetLaneScore(lane.id) > owner.GetLaneScore(lane.id))) owner = p;
+                if (owner == null) continue;
+                if (cur != null) team.ClearStarter(lane.id);
+                string from = team.LaneOf(owner);
+                if (from != null) team.ClearStarter(from);
+                team.SetStarter(lane.id, owner);
+            }
+            foreach (var lane in _w.Players.lanes)
+            {
+                var cur = team.GetStarter(lane.id);
+                if (cur != null && team.CanStart(cur)) continue;
+                if (cur != null) team.ClearStarter(lane.id);
                 Player best = null;
                 foreach (var p in team.Roster)
                 {
-                    if (team.LaneOf(p) != null) continue;
+                    if (team.LaneOf(p) != null || !team.CanStart(p)) continue;
                     bool main = p.MainLane == lane.id, bmain = best != null && best.MainLane == lane.id;
                     if (best == null || (main && !bmain) || (main == bmain && p.GetLaneScore(lane.id) > best.GetLaneScore(lane.id))) best = p;
                 }
                 if (best != null) team.SetStarter(lane.id, best);
             }
-        }
-
-        // ================================================================== 2. renegotiation (economy F6)
-
-        private void OpenRenegotiation()
-        {
-            foreach (var c in _w.Clubs)
-                foreach (var p in c.Team.Roster)
-                {
-                    var m = _w.Market(p);
-                    if (m.RenegBlockedYear == Year || !Eco.WantsRenegotiation(p)) continue;
-                    var r = new RenegotiationRequest
-                    {
-                        ClubId = c.Id, Player = p, Current = p.Salary, Market = (long)Math.Round(Eco.MarketSalary(p)),
-                        Breakdown = Eco.Breakdown(p, 1, 1f),
-                    };
-                    Renegotiations.Add(r);
-                    if (!IsPlayer(c)) Answer(r, c.Team.Funds >= _w.Ai.Floor(c) && c.Team.LaneOf(p) != null);
-                }
-        }
-
-        private void Answer(RenegotiationRequest r, bool agree)
-        {
-            r.Agreed = agree;
-            var p = r.Player;
-            if (agree) { p.Salary = (int)r.Market; return; }
-            var m = _w.Market(p);
-            p.Mood -= Cfg.economy.renegMoodDrop;
-            m.WantsTransfer = true;
-            m.RenegBlockedYear = Year + 1;
-            m.AutoListYear = Year;
-        }
-
-        /// <summary>The player agrees to (true) or refuses (false) a renegotiation request of his club.</summary>
-        public TransferError AnswerRenegotiation(long playerId, bool agree)
-        {
-            if (Step != TransferStep.Renegotiation) return TransferError.WrongStep;
-            foreach (var r in Renegotiations)
-                if (r.ClubId == _player && r.Player.Id == playerId && r.Agreed == null) { Answer(r, agree); return TransferError.None; }
-            return TransferError.Unknown;
         }
 
         // ================================================================== 3. renewals
@@ -542,7 +583,7 @@ namespace EsportsManager.Leagues
             return TransferError.None;
         }
 
-        /// <summary>The player lets an expired player go (to the free pool).</summary>
+        /// <summary>The player lets an expired player go (to the free pool, no fee).</summary>
         public TransferError Release(long playerId)
         {
             if (Step != TransferStep.Renewal) return TransferError.WrongStep;
@@ -570,7 +611,7 @@ namespace EsportsManager.Leagues
             _w.Invalidate();
         }
 
-        // ================================================================== 4. poaching
+        // ================================================================== 4. AI poach offers
 
         /// <summary>Fee of a poach: value x U(fee_min, fee_max), keyed ("fee", year, buyer, player).</summary>
         public long PoachFee(Club buyer, Player p)
@@ -583,6 +624,7 @@ namespace EsportsManager.Leagues
             string lane = seller.Team.LaneOf(p);
             if (lane == null || lane != p.MainLane) return false;
             if (SoleMain(seller, p)) return false;
+            if (IsListed(p)) return false;
             return _w.Market(p).OfferedYear != Year;
         }
 
@@ -624,46 +666,6 @@ namespace EsportsManager.Leagues
             return best;
         }
 
-        /// <summary>Starters of other clubs the player club may make an offer for now (guards + funds >= fee + roster &lt; 8).</summary>
-        public List<PoachOffer> PlayerPoachTargets()
-        {
-            var list = new List<PoachOffer>();
-            var me = Player;
-            if (me == null || me.Team.Roster.Count >= Cfg.ai.maxRoster) return list;
-            foreach (var o in _w.Clubs)
-            {
-                if (o == me) continue;
-                foreach (var p in o.Team.Starters())
-                {
-                    if (!CanBeTarget(o, p) || _playerPoachQueue.Contains(p.Id)) continue;
-                    long fee = PoachFee(me, p);
-                    if (fee > me.Team.Funds) continue;
-                    list.Add(MakeOffer(0, me, o, p, fee));
-                }
-            }
-            list.Sort((a, b) => b.Player.GetLaneScore(b.Player.MainLane).CompareTo(a.Player.GetLaneScore(a.Player.MainLane)));
-            return list;
-        }
-
-        /// <summary>Player ids the player club queued as poach targets (round 1, round 2).</summary>
-        public IReadOnlyList<long> PlayerPoachQueue => _playerPoachQueue;
-
-        /// <summary>Queues a poach offer for the player club (at most poach_offers_per_club; made in its id slot of each round).</summary>
-        public TransferError QueuePoach(long playerId)
-        {
-            if (Step != TransferStep.Poaching || Waiting != TransferWait.PoachTargets) return TransferError.WrongStep;
-            if (_playerPoachQueue.Count >= X.poachOffersPerClub) return TransferError.OfferLimit;
-            foreach (var o in PlayerPoachTargets()) if (o.Player.Id == playerId) { _playerPoachQueue.Add(playerId); return TransferError.None; }
-            return TransferError.NotAllowed;
-        }
-
-        /// <summary>Removes a queued poach target.</summary>
-        public TransferError UnqueuePoach(long playerId)
-        {
-            if (Step != TransferStep.Poaching || Waiting != TransferWait.PoachTargets) return TransferError.WrongStep;
-            return _playerPoachQueue.Remove(playerId) ? TransferError.None : TransferError.Unknown;
-        }
-
         /// <summary>Puts an offer in front of the player (tests; normally made by the rounds).</summary>
         internal void SetIncoming(PoachOffer o) { _incoming = o; Waiting = TransferWait.PoachResponse; }
 
@@ -694,7 +696,7 @@ namespace EsportsManager.Leagues
             };
         }
 
-        // Runs the rounds from the saved cursor; false = paused for the player's answer.
+        // Runs the AI rounds from the saved cursor; false = paused for the player's answer. The player poaches in the hub.
         private bool RunPoachRounds()
         {
             while (_poachRound <= X.poachOffersPerClub)
@@ -702,32 +704,14 @@ namespace EsportsManager.Leagues
                 while (_poachIndex < _w.Clubs.Count)
                 {
                     var c = _w.Clubs[_poachIndex++];
-                    PoachOffer offer = null;
-                    if (IsPlayer(c))
-                    {
-                        if (_playerPoachQueue.Count >= _poachRound && c.Team.Roster.Count < Cfg.ai.maxRoster)
-                        {
-                            long id = _playerPoachQueue[_poachRound - 1];
-                            Club seller = null; Player p = null;
-                            foreach (var o in _w.Clubs) { var q = o.Find(id); if (q != null) { seller = o; p = q; } }
-                            if (p != null && seller != c && CanBeTarget(seller, p))
-                            {
-                                long fee = PoachFee(c, p);
-                                if (fee <= c.Team.Funds) offer = MakeOffer(_poachRound, c, seller, p, fee);
-                            }
-                        }
-                    }
-                    else
-                    {
-                        var p = AiPoachTarget(c, out var seller, out long fee);
-                        if (p != null) offer = MakeOffer(_poachRound, c, seller, p, fee);
-                    }
-                    if (offer == null) continue;
+                    if (IsPlayer(c)) continue;
+                    var p = AiPoachTarget(c, out var seller, out long fee);
+                    if (p == null) continue;
+                    var offer = MakeOffer(_poachRound, c, seller, p, fee);
                     _w.Market(offer.Player).OfferedYear = Year;
                     Offers.Add(offer);
-                    var s = _w.Clubs[offer.SellerId];
-                    if (IsPlayer(s)) { _incoming = offer; return false; }
-                    Resolve(offer, AiPoachResponse(s, offer));
+                    if (IsPlayer(seller)) { _incoming = offer; return false; }
+                    Resolve(offer, AiPoachResponse(seller, offer));
                 }
                 _poachRound++;
                 _poachIndex = 0;
@@ -781,7 +765,75 @@ namespace EsportsManager.Leagues
             _w.Invalidate();
         }
 
-        // ================================================================== 5. three-choice
+        // ================================================================== 5. the hub
+
+        private void OpenHub()
+        {
+            BuildLeagueLots();
+            foreach (var c in _w.Clubs)
+            {
+                if (IsPlayer(c))
+                {
+                    // retirees the player chose to sell are listed with the default reserve (he may withdraw them)
+                    foreach (var p in c.Team.Roster)
+                        if (_w.Market(p).RetireSellYear == Year && !IsListed(p)) Lots.Add(ListedLot(c, p, false, ListedStartPrice(p), true));
+                    EnsureLanesAvailable(c);
+                }
+                else AiListings(c);
+            }
+        }
+
+        /// <summary>
+        /// AI listings when the hub opens (league.md AI 转会期; at most max_listed, start price F2): 1 debt over the line -> the
+        /// highest-paid listable starter; 2 funds &lt; floor -> the bench players with the lowest value / salary (2 when the roster
+        /// is above 6); 3 retirees it chose to sell. Every listing keeps the AI guards (<see cref="CanList"/>).
+        /// </summary>
+        internal void AiListings(Club c)
+        {
+            var team = c.Team;
+            var sell = new List<Player>();
+            bool debt = c.Debt > Cfg.economy.debtLine * WageBill(c);
+            if (debt)
+            {
+                var st = new List<Player>(team.Starters());
+                st.Sort((a, b) => { int k = b.Salary.CompareTo(a.Salary); return k != 0 ? k : a.Id.CompareTo(b.Id); });
+                foreach (var p in st) if (CanList(c, p, 0)) { sell.Add(p); break; }
+            }
+            else if (team.Funds < _w.Ai.Floor(c))
+            {
+                var bench = new List<Player>();
+                foreach (var p in team.Roster) if (team.LaneOf(p) == null) bench.Add(p);
+                bench.Sort((a, b) => { int k = (Eco.Value(a) / Math.Max(1, a.Salary)).CompareTo(Eco.Value(b) / Math.Max(1, b.Salary)); return k != 0 ? k : a.Id.CompareTo(b.Id); });
+                int max = team.Roster.Count > Cfg.ai.fillRoster ? X.maxListed : 1;
+                foreach (var p in bench)
+                {
+                    if (sell.Count >= max) break;
+                    if (CanList(c, p, sell.Count)) sell.Add(p);
+                }
+            }
+            var retirees = new List<Player>();
+            foreach (var p in team.Roster) if (_w.Market(p).RetireSellYear == Year && !sell.Contains(p)) retirees.Add(p);
+            retirees.Sort((a, b) => a.Id.CompareTo(b.Id));
+            foreach (var p in retirees)
+            {
+                if (sell.Count >= X.maxListed) break;
+                if (CanList(c, p, sell.Count)) sell.Add(p);
+            }
+            foreach (var p in sell)
+                if (!IsListed(p)) Lots.Add(ListedLot(c, p, debt && sell.IndexOf(p) == 0 && !retirees.Contains(p), ListedStartPrice(p), retirees.Contains(p)));
+            SortLots();
+        }
+
+        /// <summary>
+        /// AI listing guards (league.md AI 转会期): after listing the roster keeps >= 5 players; never a lane's only adult main-lane
+        /// starter; not a player who joined this year. <paramref name="alreadyListed"/> = players of this club listed before.
+        /// </summary>
+        public bool CanList(Club c, Player p, int alreadyListed)
+        {
+            if (c.Team.Roster.Count - alreadyListed - 1 < Cfg.ai.minRoster) return false;
+            if (c.Team.LaneOf(p) != null && SoleAdultMain(c, p)) return false;
+            return _w.Market(p).JoinedYear != Year;
+        }
 
         private void BuildLeagueLots()
         {
@@ -807,172 +859,370 @@ namespace EsportsManager.Leagues
             return Round100(Eco.Value(p) * u * (X.listedContractBase + X.listedContractPerYear * Math.Max(0, p.ContractYearsLeft)));
         }
 
-        /// <summary>F3 bid step: round100(max(step_min, step_pct x price)).</summary>
-        public long Step3(long price) => Round100(Math.Max(X.stepMin, X.stepPct * (double)price));
-
-        /// <summary>Rounds to the price unit (100 yuan), halves up.</summary>
-        public long Round100(double v) => (long)(Math.Floor(v / X.priceRound + 0.5) * X.priceRound);
-
-        /// <summary>The cheapest league lot's first bid (start + step); long.MaxValue without lots.</summary>
-        public long MinLotFirstBid()
+        /// <summary>A listed lot starting at <paramref name="start"/>.</summary>
+        internal AuctionLot ListedLot(Club c, Player p, bool forced, long start, bool retiree = false)
         {
-            long m = long.MaxValue;
-            foreach (var l in Lots) if (l.SellerId < 0) m = Math.Min(m, l.StartPrice + Step3(l.StartPrice));
-            return m;
-        }
-
-        /// <summary>
-        /// Listing guards (transfer.md 5): after listing the roster keeps >= 5 players; never a lane's only main-lane starter; not
-        /// a player who joined this year. <paramref name="alreadyListed"/> = players of this club listed before.
-        /// </summary>
-        public bool CanList(Club c, Player p, int alreadyListed)
-        {
-            if (c.Team.Roster.Count - alreadyListed - 1 < Cfg.ai.minRoster) return false;
-            if (c.Team.LaneOf(p) != null && SoleMain(c, p)) return false;
-            return _w.Market(p).JoinedYear != Year;
-        }
-
-        /// <summary>
-        /// AI three-choice (transfer.md 5 rules 1-6). Returns the choice; <paramref name="sell"/> the players to list,
-        /// <paramref name="lane"/> the scouting lane.
-        /// </summary>
-        public WindowChoice AiChoice(Club c, long minLot, out List<Player> sell, out string lane)
-        {
-            sell = new List<Player>(); lane = null;
-            double W = c.WagesPerSegment(_w.SegmentsPerYear);
-            double floor = _w.Ai.Floor(c);
-            var team = c.Team;
-            if (c.Debt > Cfg.economy.debtLine * WageBill(c))
-            {
-                var st = new List<Player>(team.Starters());
-                st.Sort((a, b) => { int k = b.Salary.CompareTo(a.Salary); return k != 0 ? k : a.Id.CompareTo(b.Id); });
-                foreach (var p in st) if (CanList(c, p, 0)) { sell.Add(p); return WindowChoice.Sell; }
-                return WindowChoice.Skip;
-            }
-            if (team.Funds < floor)
-            {
-                var bench = new List<Player>();
-                foreach (var p in team.Roster) if (team.LaneOf(p) == null) bench.Add(p);
-                bench.Sort((a, b) => { int k = (Eco.Value(a) / Math.Max(1, a.Salary)).CompareTo(Eco.Value(b) / Math.Max(1, b.Salary)); return k != 0 ? k : a.Id.CompareTo(b.Id); });
-                int max = team.Roster.Count > Cfg.ai.fillRoster ? X.maxListed : 1;
-                foreach (var p in bench)
-                {
-                    if (sell.Count >= max) break;
-                    if (CanList(c, p, sell.Count)) sell.Add(p);
-                }
-                return sell.Count > 0 ? WindowChoice.Sell : WindowChoice.Skip;
-            }
-            var missing = _w.MissingLanes(c);
-            double reserve = X.reserveSegments * W;
-            bool affordLot = minLot != long.MaxValue && team.Funds - minLot >= reserve;
-            int n = team.Roster.Count;
-            if (n < Cfg.ai.fillRoster || missing.Count > 0)
-            {
-                if (affordLot) return WindowChoice.Auction;
-                if (n < Cfg.ai.maxRoster) { lane = missing.Count > 0 ? missing[0] : _w.WeakestLane(c); return WindowChoice.Scout; }
-                return WindowChoice.Skip;
-            }
-            if (affordLot && n < Cfg.ai.maxRoster) return WindowChoice.Auction;
-            if (n <= Cfg.ai.maxRoster - 1) { lane = _w.WeakestLane(c); return WindowChoice.Scout; }
-            return WindowChoice.Skip;
-        }
-
-        /// <summary>The player chooses the auction.</summary>
-        public TransferError ChooseAuction() => Choose(WindowChoice.Auction, null, null);
-
-        /// <summary>The player skips the three-choice.</summary>
-        public TransferError ChooseSkip() => Choose(WindowChoice.Skip, null, null);
-
-        /// <summary>The player scouts a lane (needs roster &lt; 8; costs scout_cost now).</summary>
-        public TransferError ChooseScout(string lane)
-        {
-            if (_w.Players.FindLane(lane) == null) return TransferError.Unknown;
-            return Choose(WindowChoice.Scout, null, lane);
-        }
-
-        /// <summary>The player lists 1-2 of his players (listing guards apply).</summary>
-        public TransferError ChooseSell(IList<long> playerIds)
-        {
-            if (playerIds == null || playerIds.Count < 1 || playerIds.Count > X.maxListed) return TransferError.NotAllowed;
-            return Choose(WindowChoice.Sell, playerIds, null);
-        }
-
-        private TransferError Choose(WindowChoice ch, IList<long> sell, string lane)
-        {
-            if (Step != TransferStep.ThreeChoice || !Active || Choices.ContainsKey(_player)) return TransferError.WrongStep;
-            var c = Player;
-            if (ch == WindowChoice.Scout && c.Team.Roster.Count >= Cfg.ai.maxRoster) return TransferError.RosterFull;
-            var listed = new List<Player>();
-            if (ch == WindowChoice.Sell)
-                foreach (long id in sell)
-                {
-                    var p = c.Find(id);
-                    if (p == null || listed.Contains(p)) return TransferError.Unknown;
-                    if (!CanList(c, p, listed.Count)) return TransferError.RosterGuard;
-                    listed.Add(p);
-                }
-            Choices[c.Id] = ch;
-            if (ch == WindowChoice.Scout) DoScout(c, lane);
-            foreach (var p in listed) Lots.Add(ListedLot(c, p, false));
-            Waiting = TransferWait.None;
-            return TransferError.None;
-        }
-
-        /// <summary>True when the player club could choose scouting now (roster &lt; 8).</summary>
-        public bool PlayerCanScout => Player != null && Player.Team.Roster.Count < Cfg.ai.maxRoster;
-
-        /// <summary>A listed lot with its F2 start price.</summary>
-        internal AuctionLot ListedLot(Club c, Player p, bool forced)
-        {
-            long s = ListedStartPrice(p);
             if (forced) _w.AddNews(new NewsItem { Kind = NewsKind.ForcedListing, ClubId = c.Id, PlayerName = p.Name });
-            return new AuctionLot { Player = p, Kind = LotKind.Listed, SellerId = c.Id, StartPrice = s, Price = s, Forced = forced };
+            return new AuctionLot { Player = p, Kind = LotKind.Listed, SellerId = c.Id, StartPrice = start, Price = start, Forced = forced, Retiree = retiree };
         }
 
-        private void DoScout(Club c, string lane)
+        private void SortLots()
         {
-            ScoutLanes[c.Id] = lane;
-            Scouted[c.Id] = _w.Scout(c, lane);
-            if (!IsPlayer(c)) _w.Ai.PickLineup(c);
-        }
-
-        private void RunChoices()
-        {
-            long minLot = MinLotFirstBid();
-            foreach (var c in _w.Clubs)
-            {
-                if (IsPlayer(c)) continue;
-                var ch = AiChoice(c, minLot, out var sell, out var lane);
-                bool debtSale = ch == WindowChoice.Sell && c.Debt > Cfg.economy.debtLine * WageBill(c);
-                Choices[c.Id] = ch;
-                if (ch == WindowChoice.Scout) DoScout(c, lane);
-                foreach (var p in sell) Lots.Add(ListedLot(c, p, debtSale));
-            }
-            // forced listings of refused renegotiations (whatever the club chose), club id order
-            foreach (var c in _w.Clubs)
-            {
-                int n = 0;
-                foreach (var l in Lots) if (l.SellerId == c.Id) n++;
-                foreach (var p in new List<Player>(c.Team.Roster))
-                {
-                    if (_w.Market(p).AutoListYear != Year || Lots.Exists(l => l.Player == p) || !CanList(c, p, n)) continue;
-                    Lots.Add(ListedLot(c, p, true));
-                    n++;
-                }
-            }
             // order: listings, then youth, then free agents; each by start price (high first), ties player id
-            var order = new List<AuctionLot>(Lots);
-            order.Sort((a, b) =>
+            Lots.Sort((a, b) =>
             {
                 int k = ((int)a.Kind).CompareTo((int)b.Kind);
                 if (k != 0) return k;
                 k = b.StartPrice.CompareTo(a.StartPrice);
                 return k != 0 ? k : a.Player.Id.CompareTo(b.Player.Id);
             });
-            Lots.Clear(); Lots.AddRange(order);
         }
 
-        // ================================================================== 6. auction
+        /// <summary>True when <paramref name="p"/> is a listed lot that has not been auctioned yet.</summary>
+        public bool IsListed(Player p)
+        {
+            foreach (var l in Lots) if (l.Kind == LotKind.Listed && l.Player == p && !l.Finished) return true;
+            return false;
+        }
+
+        /// <summary>The player club's own listed lots (not auctioned yet).</summary>
+        public List<AuctionLot> PlayerListings()
+        {
+            var list = new List<AuctionLot>();
+            foreach (var l in Lots) if (l.SellerId == _player && _player >= 0 && !l.Finished) list.Add(l);
+            return list;
+        }
+
+        /// <summary>Roster size with the listed (not yet auctioned) players counted as gone (transfer.md rev 4 名单限制).</summary>
+        public int EffectiveRoster(Club c)
+        {
+            int n = c.Team.Roster.Count;
+            foreach (var l in Lots) if (l.SellerId == c.Id && !l.Finished && c.Find(l.Player.Id) != null) n--;
+            return n;
+        }
+
+        private List<Player> Leaving(Club c)
+        {
+            var list = new List<Player>();
+            foreach (var l in Lots) if (l.SellerId == c.Id && !l.Finished) list.Add(l.Player);
+            return list;
+        }
+
+        /// <summary>Lanes of the player club without an adult main-lane player once its listed players are gone.</summary>
+        public List<string> PlayerMissingLanes() => Player == null ? new List<string>() : _w.MissingLanes(Player, Leaving(Player));
+
+        private bool InHub => Active && Step == TransferStep.Hub && Waiting == TransferWait.Hub;
+
+        private bool RoomForOne(Club c) => EffectiveRoster(c) + 1 <= Cfg.ai.maxRoster;
+
+        private bool CanSellNow(Club c, Player p) => c.Find(p.Id) != null && _w.Market(p).JoinedYear != Year;
+
+        /// <summary>
+        /// The player lists one of his players for the auction with a reserve (= start price; null = the F2 default). Allowed until
+        /// the auction runs; not a player who joined this year. No roster guard here: <see cref="Finish"/> checks the roster.
+        /// </summary>
+        public TransferError ListForAuction(long playerId, long? reserve = null)
+        {
+            if (!InHub) return TransferError.WrongStep;
+            if (_auctionStarted) return TransferError.AuctionDone;
+            var c = Player; var p = c.Find(playerId);
+            if (p == null) return TransferError.Unknown;
+            if (!CanSellNow(c, p) || IsListed(p)) return TransferError.NotAllowed;
+            long start = reserve.HasValue ? Math.Max((long)X.priceRound, Round100(reserve.Value)) : ListedStartPrice(p);
+            Lots.Add(ListedLot(c, p, false, start, _w.Market(p).RetireSellYear == Year));
+            SortLots();
+            EnsureLanesAvailable(c);
+            return TransferError.None;
+        }
+
+        /// <summary>The player changes the reserve of one of his listings (before the auction).</summary>
+        public TransferError SetReserve(long playerId, long reserve)
+        {
+            if (!InHub) return TransferError.WrongStep;
+            if (_auctionStarted) return TransferError.AuctionDone;
+            foreach (var l in Lots)
+                if (l.SellerId == _player && l.Player.Id == playerId && !l.Finished)
+                {
+                    l.StartPrice = l.Price = Math.Max((long)X.priceRound, Round100(reserve));
+                    SortLots();
+                    return TransferError.None;
+                }
+            return TransferError.Unknown;
+        }
+
+        /// <summary>The player withdraws one of his listings (before the auction).</summary>
+        public TransferError Unlist(long playerId)
+        {
+            if (!InHub) return TransferError.WrongStep;
+            if (_auctionStarted) return TransferError.AuctionDone;
+            int i = Lots.FindIndex(l => l.SellerId == _player && l.Player.Id == playerId && !l.Finished);
+            if (i < 0) return TransferError.Unknown;
+            Lots.RemoveAt(i);
+            return TransferError.None;
+        }
+
+        /// <summary>
+        /// transfer F5 free-market buyer: the first AI club in id order (not the seller) with need >= 0.5 for his lane, room for one
+        /// more, funds - value >= floor, and value &lt;= its F4 max bid with U = 1. Null = no buyer.
+        /// </summary>
+        public Club FreeMarketBuyer(Player p, int sellerId)
+        {
+            double value = Eco.Value(p);
+            foreach (var c in _w.Clubs)
+            {
+                if (c.Id == sellerId || (Active && c.Id == _player)) continue;
+                float need = Need(c, p.MainLane);
+                if (need < 0.5f || c.Team.Roster.Count + 1 > Cfg.ai.maxRoster) continue;
+                if (c.Team.Funds - value < _w.Ai.Floor(c)) continue;
+                if (value > MaxBid(value, need, c.Personality.Aggression, c.Personality.OffBid, 1.0)) continue;
+                return c;
+            }
+            return null;
+        }
+
+        // Moves p from seller to buyer at price (contract and salary unchanged).
+        private void SellTo(Club seller, Club buyer, Player p, long price, bool afterAuction)
+        {
+            seller.Team.RemovePlayer(p);
+            _w.PayIn(seller, price);
+            buyer.Team.Funds -= price;
+            p.ResetObservation();
+            var m = _w.Market(p);
+            m.JoinedYear = Year; m.WantsTransfer = false;
+            buyer.Team.AddPlayer(p);
+            Lineup(seller); Lineup(buyer);
+            MarketSales.Add(new MarketSale { SellerId = seller.Id, BuyerId = buyer.Id, Player = p, Price = price, AfterAuction = afterAuction });
+            _w.AddNews(new NewsItem { Kind = NewsKind.FreeMarketSale, ClubId = buyer.Id, OtherClubId = seller.Id, OtherClubName = seller.Name, PlayerName = p.Name, Amount = price });
+            _w.Invalidate();
+        }
+
+        /// <summary>
+        /// The player puts one of his players on the free market (transfer.md 5): an F5 buyer takes him at once at his value
+        /// (<paramref name="buyerId"/>); <see cref="TransferError.NoBuyer"/> when nobody wants him -- then he may stay or be sold to
+        /// the league with <see cref="SellToLeague"/>. Not a player who joined this year or one listed for the auction.
+        /// </summary>
+        public TransferError SellOnFreeMarket(long playerId, out int buyerId)
+        {
+            buyerId = -1;
+            if (!InHub) return TransferError.WrongStep;
+            var c = Player; var p = c.Find(playerId);
+            if (p == null) return TransferError.Unknown;
+            if (!CanSellNow(c, p) || IsListed(p)) return TransferError.NotAllowed;
+            var b = FreeMarketBuyer(p, c.Id);
+            if (b == null) { _noBuyer.Add(p.Id); return TransferError.NoBuyer; }
+            buyerId = b.Id;
+            SellTo(c, b, p, (long)Math.Round(Eco.Value(p)), false);
+            EnsureLanesAvailable(c);
+            return TransferError.None;
+        }
+
+        /// <summary>The player sells a player nobody bought on the free market to the league at value x fire_sale (into the pool).</summary>
+        public TransferError SellToLeague(long playerId)
+        {
+            if (!InHub) return TransferError.WrongStep;
+            var c = Player; var p = c.Find(playerId);
+            if (p == null) return TransferError.Unknown;
+            if (!_noBuyer.Contains(p.Id) || IsListed(p)) return TransferError.NotAllowed;
+            long price = _w.SellToLeague(c, p);
+            _w.Market(p).LockedYear = Year;
+            MarketSales.Add(new MarketSale { SellerId = c.Id, Player = p, Price = price });
+            Lineup(c);
+            EnsureLanesAvailable(c);
+            return TransferError.None;
+        }
+
+        /// <summary>True when the free market found no buyer for <paramref name="p"/> this window (the league option is open).</summary>
+        public bool NoBuyerFound(Player p) => p != null && _noBuyer.Contains(p.Id);
+
+        /// <summary>AI starters the player club may poach now (guards; funds >= fee; room for one more), best rated first.</summary>
+        public List<PoachOffer> PlayerPoachTargets()
+        {
+            var list = new List<PoachOffer>();
+            var me = Player;
+            if (me == null || !RoomForOne(me)) return list;
+            foreach (var o in _w.Clubs)
+            {
+                if (o == me) continue;
+                foreach (var p in o.Team.Starters())
+                {
+                    if (!CanBeTarget(o, p)) continue;
+                    long fee = PoachFee(me, p);
+                    if (fee > me.Team.Funds) continue;
+                    list.Add(MakeOffer(0, me, o, p, fee));
+                }
+            }
+            list.Sort((a, b) => b.Player.GetLaneScore(b.Player.MainLane).CompareTo(a.Player.GetLaneScore(a.Player.MainLane)));
+            return list;
+        }
+
+        /// <summary>
+        /// The player makes a poach offer in the hub (any number, one per target and year): the AI answers by its rule at once.
+        /// Returns the resolved offer (Accepted = true: he joined; false: his club retained him), or null with <paramref name="error"/>.
+        /// </summary>
+        public PoachOffer Poach(long playerId, out TransferError error)
+        {
+            error = TransferError.None;
+            if (!InHub) { error = TransferError.WrongStep; return null; }
+            var me = Player;
+            if (!RoomForOne(me)) { error = TransferError.RosterFull; return null; }
+            Club seller = null; Player p = null;
+            foreach (var o in _w.Clubs) { if (o == me) continue; var q = o.Find(playerId); if (q != null) { seller = o; p = q; } }
+            if (p == null) { error = TransferError.Unknown; return null; }
+            if (!CanBeTarget(seller, p)) { error = TransferError.NotAllowed; return null; }
+            long fee = PoachFee(me, p);
+            if (fee > me.Team.Funds) { error = TransferError.Funds; return null; }
+            var offer = MakeOffer(0, me, seller, p, fee);
+            _w.Market(p).OfferedYear = Year;
+            Offers.Add(offer);
+            Resolve(offer, AiPoachResponse(seller, offer));
+            return offer;
+        }
+
+        /// <summary>Free agents the player may sign now (league lots before the auction and this window's locked players excluded).</summary>
+        public List<Player> SignablePool()
+        {
+            var list = new List<Player>();
+            foreach (var p in _w.FreeAgents) if (Signable(p)) list.Add(p);
+            list.Sort((a, b) => { int k = b.GetLaneScore(b.MainLane).CompareTo(a.GetLaneScore(a.MainLane)); return k != 0 ? k : a.Id.CompareTo(b.Id); });
+            return list;
+        }
+
+        // Unsold league lots and players sold to the league are locked this window; league lots cannot be signed before the auction.
+        private bool Signable(Player p)
+        {
+            if (_w.Market(p).LockedYear == Year) return false;
+            if (!_auctionDone) foreach (var l in Lots) if (l.SellerId < 0 && l.Player == p) return false;
+            return true;
+        }
+
+        /// <summary>The player signs a free agent for 1-3 years (signing salary); room for one more (listed players count as gone).</summary>
+        public TransferError SignFree(long playerId, int years = 0)
+        {
+            if (!InHub) return TransferError.WrongStep;
+            if (years == 0) years = X.resignContract;
+            if (years < 1 || years > 3) return TransferError.BadYears;
+            var c = Player;
+            if (!RoomForOne(c)) return TransferError.RosterFull;
+            Player p = null;
+            foreach (var q in _w.FreeAgents) if (q.Id == playerId) p = q;
+            if (p == null) return TransferError.Unknown;
+            if (!Signable(p)) return TransferError.NotAllowed;
+            SignResign(c, p, years);
+            return TransferError.None;
+        }
+
+        /// <summary>The salary a free agent would ask from the player club now (2 years; the same keyed R as the signing).</summary>
+        public SalaryBreakdown ResignAsk(Player p) => Eco.Breakdown(p, X.resignContract, Eco.DrawSalaryRandom(_w.Keys.Stream("sal", _w.Year, p.Id)));
+
+        /// <summary>Lanes the player club already scouted this window.</summary>
+        public HashSet<string> ScoutedLanes(int clubId)
+        {
+            var set = new HashSet<string>();
+            foreach (var s in Scouted) if (s.ClubId == clubId) set.Add(s.Lane);
+            return set;
+        }
+
+        /// <summary>True when the player club may scout <paramref name="lane"/> now (once per lane; room for one more).</summary>
+        public bool PlayerCanScout(string lane) => InHub && _w.Players.FindLane(lane) != null && RoomForOne(Player) && !ScoutedLanes(_player).Contains(lane);
+
+        /// <summary>The player scouts a lane (talent.md: once per lane and window; costs scout_cost now, funds may go negative).</summary>
+        public TransferError Scout(string lane)
+        {
+            if (!InHub) return TransferError.WrongStep;
+            if (_w.Players.FindLane(lane) == null) return TransferError.Unknown;
+            if (ScoutedLanes(_player).Contains(lane)) return TransferError.NotAllowed;
+            if (!RoomForOne(Player)) return TransferError.RosterFull;
+            DoScout(Player, lane);
+            return TransferError.None;
+        }
+
+        /// <summary>True for a player scouted this window: his rating and value stay hidden until the new season (talent.md 全国选拔).</summary>
+        public bool IsScouted(Player p)
+        {
+            foreach (var s in Scouted) if (s.Player == p) return true;
+            return false;
+        }
+
+        // A rookie who joined the player club this window: scouted, or a youth lot it won.
+        private bool IsPlayerRookie(Player p)
+        {
+            foreach (var s in Scouted) if (s.ClubId == _player && s.Player == p) return true;
+            foreach (var l in Lots) if (l.Kind == LotKind.Youth && l.Sold && l.TopBidder == _player && l.Player == p) return true;
+            return false;
+        }
+
+        /// <summary>True while a rookie joining the player club may still get his one new name (talent.md 改名).</summary>
+        public bool CanRename(Player p) => InHub && p != null && !_renamed.Contains(p.Id) && IsPlayerRookie(p);
+
+        /// <summary>The one rename of a joining rookie: NotAllowed for anyone else or a second time, Unknown for a refused name.</summary>
+        public TransferError RenameRookie(long playerId, string name)
+        {
+            if (!InHub) return TransferError.WrongStep;
+            var p = Player.Find(playerId);
+            if (!CanRename(p)) return TransferError.NotAllowed;
+            if (!_w.RenamePlayer(p, name)) return TransferError.Unknown;
+            _renamed.Add(p.Id);
+            return TransferError.None;
+        }
+
+        private void DoScout(Club c, string lane)
+        {
+            Scouted.Add((c.Id, lane, _w.Scout(c, lane)));
+            Lineup(c);
+        }
+
+        /// <summary>The player enters the auction (once per window): his listings and the league lots are auctioned now.</summary>
+        public TransferError EnterAuction()
+        {
+            if (!InHub) return TransferError.WrongStep;
+            if (_auctionStarted) return TransferError.AuctionDone;
+            StartAuction(true);
+            return Continue();
+        }
+
+        /// <summary>None when the player club may finish ("完成转会"): 5..8 players and every lane with an adult main-lane player, listed players counted as gone.</summary>
+        public TransferError CanFinish()
+        {
+            var c = Player;
+            if (c == null) return TransferError.None;
+            int n = EffectiveRoster(c);
+            if (n < Cfg.ai.minRoster || PlayerMissingLanes().Count > 0) return TransferError.IncompleteRoster;
+            if (n > Cfg.ai.maxRoster) return TransferError.RosterFull;
+            return TransferError.None;
+        }
+
+        /// <summary>"完成转会": runs the auction if it did not run yet (the player does not bid), then the AI scouting and re-signing.</summary>
+        public TransferError Finish()
+        {
+            if (!InHub) return TransferError.WrongStep;
+            var e = CanFinish();
+            if (e != TransferError.None) return e;
+            _finishRequested = true;
+            Waiting = TransferWait.None;
+            return Continue();
+        }
+
+        // talent.md: an empty pool generates an emergency player, so a missing lane always has a candidate for the player.
+        private void EnsureLanesAvailable(Club c)
+        {
+            foreach (var lane in _w.MissingLanes(c, Leaving(c)))
+            {
+                if (_w.BestFree(new[] { lane }, q => Signable(q) && c.Team.CanStart(q)) != null) continue;
+                var rng = _w.Keys.Stream("emg", Year, -1, c.Id, _w.Talent.NextId);
+                int age = Cfg.talent.emergencyAge;
+                _w.FreeAgents.Add(_w.Talent.Generate(rng, lane, age, age, _w.Talent.SupplyMean(_w.LeaguePopularity()), 0f));
+            }
+        }
+
+        // ================================================================== 5a. auction
+
+        private void StartAuction(bool playerSeated)
+        {
+            _auctionStarted = true;
+            _playerSeated = playerSeated && Active;
+            SortLots();
+            Step = TransferStep.Auction;
+        }
 
         /// <summary>F4 AI max bid: value x (0.9 + 0.5 need) x (1 + 0.2 aggression) x (1 + offset) x U(0.9, 1.1) (key "bid", year, club, player).</summary>
         public double AiMaxBid(Club c, Player p)
@@ -986,7 +1236,7 @@ namespace EsportsManager.Leagues
             => value * (X.bidBase + X.bidNeed * need) * (1.0 + X.bidAggression * aggression) * (1.0 + offset) * u;
 
         /// <summary>
-        /// AI bidding test (transfer.md 6): raise when price + step &lt;= max bid, funds - bid >= reserve and the roster stays &lt;= 8.
+        /// AI bidding test (transfer.md 5a): raise when price + step &lt;= max bid, funds - bid >= reserve and the roster stays &lt;= 8.
         /// </summary>
         public bool AiRaises(double maxBid, long price, long funds, double reserve, int roster)
         {
@@ -1003,12 +1253,30 @@ namespace EsportsManager.Leagues
             return n == 1 ? 0.5f : 0f;
         }
 
+        /// <summary>F3 bid step: round100(max(step_min, step_pct x price)).</summary>
+        public long Step3(long price) => Round100(Math.Max(X.stepMin, X.stepPct * (double)price));
+
+        /// <summary>Rounds to the price unit (100 yuan), halves up.</summary>
+        public long Round100(double v) => (long)(Math.Floor(v / X.priceRound + 0.5) * X.priceRound);
+
+        /// <summary>The cheapest league lot's first bid (start + step); long.MaxValue without lots.</summary>
+        public long MinLotFirstBid()
+        {
+            long m = long.MaxValue;
+            foreach (var l in Lots) if (l.SellerId < 0) m = Math.Min(m, l.StartPrice + Step3(l.StartPrice));
+            return m;
+        }
+
         /// <summary>The lot being bid on (when <see cref="Waiting"/> is AuctionBid), else null.</summary>
         public AuctionLot CurrentLot => Step == TransferStep.Auction && _lotIndex < Lots.Count ? Lots[_lotIndex] : null;
 
         /// <summary>The player's auto-bid limit per lot (player id -> X).</summary>
         private readonly Dictionary<long, long> _autoBid = new Dictionary<long, long>();
+        private readonly HashSet<long> _renamed = new HashSet<long>();
         private int _playerAction; // 0 none, 1 raise once, 2 exit
+
+        /// <summary>Seats the player club in the auction without the hub (tests).</summary>
+        internal void SeatPlayer() => _playerSeated = true;
 
         /// <summary>Sets the player's auto-bid limit on a lot directly (tests).</summary>
         internal void SetAutoBid(long playerId, long limit) => _autoBid[playerId] = limit;
@@ -1026,7 +1294,7 @@ namespace EsportsManager.Leagues
         {
             if (Waiting != TransferWait.AuctionBid) return TransferError.WrongStep;
             var lot = CurrentLot;
-            if (a == 1 && !PlayerCanBid(lot)) return Player.Team.Roster.Count + 1 > Cfg.ai.maxRoster ? TransferError.RosterFull : TransferError.Funds;
+            if (a == 1 && !PlayerCanBid(lot)) return !RoomForOne(Player) ? TransferError.RosterFull : TransferError.Funds;
             if (a == 3) _autoBid[lot.Player.Id] = limit;
             else _playerAction = a;
             Waiting = TransferWait.None;
@@ -1036,17 +1304,20 @@ namespace EsportsManager.Leagues
         /// <summary>The next bid on a lot (current price + step).</summary>
         public long NextBid(AuctionLot lot) => lot.Price + Step3(lot.Price);
 
-        /// <summary>True when the player club can afford and hold the next bid on <paramref name="lot"/>.</summary>
+        /// <summary>True when the player club can afford and hold the next bid on <paramref name="lot"/> (listed players count as gone).</summary>
         public bool PlayerCanBid(AuctionLot lot)
-            => lot != null && Player != null && Player.Team.Roster.Count + 1 <= Cfg.ai.maxRoster && Player.Team.Funds >= NextBid(lot);
+            => lot != null && Player != null && RoomForOne(Player) && Player.Team.Funds >= NextBid(lot);
 
-        /// <summary>Seats the bidders of a lot (auction choosers except the seller, roster &lt; 8; popularity order) and their F4 limits.</summary>
+        /// <summary>Seats the bidders of a lot (every AI club except the seller with roster &lt; 8, the player club when it entered; popularity order) and their F4 limits.</summary>
         internal void OpenLot(AuctionLot lot)
         {
             var parts = new List<Club>();
             foreach (var c in _w.Clubs)
-                if (Choices.TryGetValue(c.Id, out var ch) && ch == WindowChoice.Auction && c.Id != lot.SellerId && c.Team.Roster.Count < Cfg.ai.maxRoster)
-                    parts.Add(c);
+            {
+                if (c.Id == lot.SellerId) continue;
+                if (IsPlayer(c) ? !_playerSeated || !RoomForOne(c) : c.Team.Roster.Count >= Cfg.ai.maxRoster) continue;
+                parts.Add(c);
+            }
             parts.Sort((a, b) => { int k = b.Team.ClubPopularity.CompareTo(a.Team.ClubPopularity); return k != 0 ? k : a.Id.CompareTo(b.Id); });
             foreach (var c in parts)
             {
@@ -1119,13 +1390,8 @@ namespace EsportsManager.Leagues
             var p = lot.Player;
             if (lot.TopBidder < 0)
             {
-                if (lot.SellerId < 0) { _w.Market(p).LockedYear = Year; return; }
-                // transfer.md 6 (2026-10-30): an unsold listed player goes to the league at the fire-sale price (guards: roster, lane)
-                var seller = _w.Clubs[lot.SellerId];
-                long price = _w.Economy.FireSalePrice(p);
-                if (_w.SellUnsoldToLeague(seller, p)) { _w.Market(p).LockedYear = Year; UnsoldSales.Add((seller.Id, p, price)); Lineup(seller); }
-                else if (seller.Find(p.Id) != null) UnsoldKept.Add((seller.Id, p));
-                return;
+                if (lot.SellerId < 0) _w.Market(p).LockedYear = Year;
+                return; // unsold listings: ResolveUnsold after the last lot
             }
             var w = _w.Clubs[lot.TopBidder];
             w.Team.Funds -= lot.Price;
@@ -1140,7 +1406,8 @@ namespace EsportsManager.Leagues
                 s.Team.RemovePlayer(p);
                 _w.PayIn(s, lot.Price);
                 p.ResetObservation();
-                _w.Market(p).JoinedYear = Year;
+                var m = _w.Market(p);
+                m.JoinedYear = Year; m.WantsTransfer = false;
                 w.Team.AddPlayer(p);
                 Lineup(s);
             }
@@ -1153,137 +1420,115 @@ namespace EsportsManager.Leagues
             _w.Invalidate();
         }
 
-        // ================================================================== 7. re-sign
-
-        /// <summary>Free agents a club may sign now (unsold league lots of this window excluded).</summary>
-        public List<Player> SignablePool()
+        /// <summary>
+        /// transfer.md 5a (rev 4): every unsold listing goes to the free market (F5 buyer at the value), else to the league at
+        /// value x fire_sale (locked this window). The player's always go (they were counted as gone); an AI listing stays when
+        /// the league sale would break its guards (roster &lt; 5 or last main-lane player).
+        /// </summary>
+        internal void ResolveUnsold()
         {
-            var list = new List<Player>();
-            foreach (var p in _w.FreeAgents) if (_w.Market(p).LockedYear != Year) list.Add(p);
-            list.Sort((a, b) => { int k = b.GetLaneScore(b.MainLane).CompareTo(a.GetLaneScore(a.MainLane)); return k != 0 ? k : a.Id.CompareTo(b.Id); });
-            return list;
+            foreach (var lot in Lots)
+            {
+                if (lot.SellerId < 0 || lot.Sold) continue;
+                var seller = _w.Clubs[lot.SellerId];
+                var p = lot.Player;
+                if (seller.Find(p.Id) == null) continue;
+                var buyer = FreeMarketBuyer(p, seller.Id);
+                if (buyer != null) { SellTo(seller, buyer, p, (long)Math.Round(Eco.Value(p)), true); continue; }
+                long price = _w.Economy.FireSalePrice(p);
+                bool sold;
+                if (IsPlayer(seller)) { _w.SellToLeague(seller, p); sold = true; }
+                else sold = _w.SellUnsoldToLeague(seller, p);
+                if (sold)
+                {
+                    _w.Market(p).LockedYear = Year;
+                    UnsoldSales.Add((seller.Id, p, price));
+                    MarketSales.Add(new MarketSale { SellerId = seller.Id, Player = p, Price = price, AfterAuction = true });
+                    Lineup(seller);
+                }
+                else UnsoldKept.Add((seller.Id, p));
+            }
+            if (Player != null && Active) EnsureLanesAvailable(Player);
         }
 
-        private bool Signable(Player p) => _w.Market(p).LockedYear != Year;
+        // ================================================================== 6. finish: AI scouting and re-signing
 
         /// <summary>
-        /// AI re-sign (transfer.md 7): empty lanes first, then to resign_target (weakest lane first), signing the best-rated
-        /// signable player while funds >= 0; then, ignoring funds, until >= 5 players and every lane has a main-lane player.
+        /// AI scouting at the finish (league.md AI 转会期; at most ai_scout_max): roster &lt;= 7 and funds - scout_cost >= floor ->
+        /// scout a lane without an adult main-lane player, else the weakest lane. Returns the lane or null.
+        /// </summary>
+        public string AiScoutLane(Club c)
+        {
+            if (c.Team.Roster.Count > Cfg.ai.maxRoster - 1) return null;
+            if (c.Team.Funds - Cfg.talent.scoutCost < _w.Ai.Floor(c)) return null;
+            var missing = _w.MissingLanes(c);
+            return missing.Count > 0 ? missing[0] : _w.WeakestLane(c);
+        }
+
+        private void RunFinish()
+        {
+            foreach (var c in _w.Clubs)
+            {
+                if (IsPlayer(c)) { Lineup(c); continue; }
+                for (int i = 0; i < X.aiScoutMax; i++)
+                {
+                    string lane = AiScoutLane(c);
+                    if (lane == null || ScoutedLanes(c.Id).Contains(lane)) break;
+                    DoScout(c, lane);
+                }
+                AiResign(c);
+                _w.Ai.PickLineup(c);
+            }
+            // pool cap after re-signing: this window's locked players neither count nor go
+            var counted = new List<Player>();
+            foreach (var p in _w.FreeAgents) if (_w.Market(p).LockedYear != Year) counted.Add(p);
+            foreach (var p in _w.Talent.ApplyPoolCap(counted, null)) { _w.FreeAgents.Remove(p); Retired.Add(p); }
+            foreach (var c in _w.Clubs) if (!IsPlayer(c)) _w.Ai.PickLineup(c); else Lineup(c);
+        }
+
+        /// <summary>
+        /// AI re-sign (transfer.md 6): empty lanes first, then to resign_target (weakest lane first), signing the best-rated
+        /// signable adult while funds >= 0; then, ignoring funds, until >= 5 players and every lane has an adult main-lane player.
         /// </summary>
         internal void AiResign(Club c)
         {
             var team = c.Team;
             int max = Cfg.ai.maxRoster;
+            Func<Player, bool> ok = q => Signable(q) && team.CanStart(q);
             foreach (var lane in _w.MissingLanes(c))
             {
                 if (team.Roster.Count >= max) break;
                 if (team.Funds < 0) break;
-                var p = _w.BestFree(new[] { lane }, Signable);
-                if (p != null) SignResign(c, p);
+                var p = _w.BestFree(new[] { lane }, ok);
+                if (p != null) SignResign(c, p, X.resignContract);
             }
             while (team.Roster.Count < X.resignTarget && team.Funds >= 0)
             {
-                var p = _w.BestFree(new[] { _w.WeakestLane(c) }, Signable) ?? _w.BestFree(null, Signable);
+                var p = _w.BestFree(new[] { _w.WeakestLane(c) }, ok) ?? _w.BestFree(null, ok);
                 if (p == null) break;
-                SignResign(c, p);
+                SignResign(c, p, X.resignContract);
             }
-            while (team.Roster.Count < Cfg.ai.minRoster || (_w.MissingLanes(c).Count > 0 && team.Roster.Count < max))
+            while (team.Roster.Count < Cfg.ai.minRoster || _w.MissingLanes(c).Count > 0)
             {
+                if (team.Roster.Count >= max && !_w.ReleaseForRoom(c)) break;
                 var missing = _w.MissingLanes(c);
-                var p = missing.Count > 0 ? _w.BestFree(missing, Signable) : _w.BestFree(null, Signable);
+                var p = missing.Count > 0 ? _w.BestFree(missing, ok) : _w.BestFree(null, ok);
                 if (p == null)
                 {
-                    if (team.Roster.Count >= Cfg.ai.minRoster) break;
+                    if (team.Roster.Count >= Cfg.ai.minRoster && missing.Count == 0) break;
                     _w.EmergencySign(c);
                     continue;
                 }
-                SignResign(c, p);
+                SignResign(c, p, X.resignContract);
             }
         }
 
-        private void SignResign(Club c, Player p)
+        private void SignResign(Club c, Player p, int years)
         {
-            _w.Sign(c, p, X.resignContract);
+            _w.Sign(c, p, years);
             Resigned.Add((c.Id, p));
             if (!IsPlayer(c)) _w.Ai.PickLineup(c);
             else Lineup(c);
-        }
-
-        // Runs the clubs in id order from the cursor; false = it is the player's turn.
-        private bool RunResign()
-        {
-            while (_resignIndex < _w.Clubs.Count)
-            {
-                var c = _w.Clubs[_resignIndex];
-                if (IsPlayer(c))
-                {
-                    EnsureLanesAvailable(c);
-                    return false;
-                }
-                AiResign(c);
-                _w.Ai.PickLineup(c);
-                _resignIndex++;
-            }
-            return true;
-        }
-
-        // talent.md: an empty pool generates an emergency player, so a missing lane always has a candidate for the player.
-        private void EnsureLanesAvailable(Club c)
-        {
-            foreach (var lane in _w.MissingLanes(c))
-            {
-                if (_w.BestFree(new[] { lane }, Signable) != null) continue;
-                var rng = _w.Keys.Stream("emg", Year, -1, c.Id, _w.Talent.NextId);
-                int age = Cfg.talent.emergencyAge;
-                _w.FreeAgents.Add(_w.Talent.Generate(rng, lane, age, age, _w.Talent.SupplyMean(_w.LeaguePopularity()), 0f));
-            }
-        }
-
-        /// <summary>The player signs a free agent (2 years, signing salary); up to 8 players; not this window's unsold league lots.</summary>
-        public TransferError SignFree(long playerId)
-        {
-            if (Waiting != TransferWait.Resign) return TransferError.WrongStep;
-            var c = Player;
-            if (c.Team.Roster.Count >= Cfg.ai.maxRoster) return TransferError.RosterFull;
-            Player p = null;
-            foreach (var q in _w.FreeAgents) if (q.Id == playerId) p = q;
-            if (p == null) return TransferError.Unknown;
-            if (!Signable(p)) return TransferError.NotAllowed;
-            SignResign(c, p);
-            return TransferError.None;
-        }
-
-        /// <summary>The salary a free agent would ask from the player club now (2 years; the same keyed R as the signing).</summary>
-        public SalaryBreakdown ResignAsk(Player p) => Eco.Breakdown(p, X.resignContract, Eco.DrawSalaryRandom(_w.Keys.Stream("sal", _w.Year, p.Id)));
-
-        /// <summary>None when the player club may end the window (>= 5 players, no lane without a main-lane player).</summary>
-        public TransferError CanFinish()
-        {
-            var c = Player;
-            if (c == null) return TransferError.None;
-            if (c.Team.Roster.Count < Cfg.ai.minRoster || _w.MissingLanes(c).Count > 0) return TransferError.IncompleteRoster;
-            return TransferError.None;
-        }
-
-        /// <summary>The player ends his re-sign turn ("结束转会期"); the remaining clubs sign and the window closes.</summary>
-        public TransferError FinishResign()
-        {
-            if (Waiting != TransferWait.Resign) return TransferError.WrongStep;
-            var e = CanFinish();
-            if (e != TransferError.None) return e;
-            Lineup(Player);
-            _resignIndex++;
-            Waiting = TransferWait.None;
-            return Continue();
-        }
-
-        private void FinishWindow()
-        {
-            // pool cap after re-signing: this window's unsold league lots neither count nor go
-            var counted = new List<Player>();
-            foreach (var p in _w.FreeAgents) if (_w.Market(p).LockedYear != Year) counted.Add(p);
-            foreach (var p in _w.Talent.ApplyPoolCap(counted, null)) { _w.FreeAgents.Remove(p); Retired.Add(p); }
-            foreach (var c in _w.Clubs) if (!IsPlayer(c)) _w.Ai.PickLineup(c); else Lineup(c);
         }
 
         // ================================================================== helpers
@@ -1293,6 +1538,15 @@ namespace EsportsManager.Leagues
         {
             int n = 0;
             foreach (var q in c.Team.Roster) if (q.MainLane == p.MainLane) n++;
+            return n <= 1;
+        }
+
+        /// <summary>True when <paramref name="p"/> is an adult and the only adult main-lane player of his lane in the club.</summary>
+        public bool SoleAdultMain(Club c, Player p)
+        {
+            if (!c.Team.CanStart(p)) return false;
+            int n = 0;
+            foreach (var q in c.Team.Roster) if (q.MainLane == p.MainLane && c.Team.CanStart(q)) n++;
             return n <= 1;
         }
 

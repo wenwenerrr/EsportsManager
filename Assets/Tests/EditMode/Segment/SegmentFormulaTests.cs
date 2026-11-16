@@ -27,7 +27,7 @@ namespace EsportsManager.Tests.Segments
         // ---------------- mood (AC5)
 
         [Test] public void MoodDelta_StarterNoResult_GainsPlayTerm() => Assert.AreEqual(4f, Mood(P()), Tol);
-        [Test] public void MoodDelta_Bench_LosesPlayTerm() => Assert.AreEqual(-4f, Mood(P(), starter: false), Tol);
+        [Test] public void MoodDelta_Bench_LosesPlayTerm() => Assert.AreEqual(-2f, Mood(P(), starter: false), Tol);
         [Test] public void MoodDelta_Win_AddsResultTerm() => Assert.AreEqual(12f, Mood(P(), result: 1), Tol);
         [Test] public void MoodDelta_Loss_SubtractsResultTerm() => Assert.AreEqual(-4f, Mood(P(), result: -1), Tol);
         [Test] public void MoodDelta_PositiveSalarySatisfaction_AddsSalaryTerm() => Assert.AreEqual(9f, Mood(P(), sat: 0.5f), Tol);
@@ -39,10 +39,13 @@ namespace EsportsManager.Tests.Segments
         [Test] public void MoodDelta_MoodBelowNeutral_RegressesUp() => Assert.AreEqual(4f + 1.5f, Mood(P(mood: 20f)), Tol);
         [Test] public void MoodDelta_RandomFactor_ScalesBracketNotRegression() => Assert.AreEqual(4f * 1.15f + 0.05f * 20f, Mood(P(mood: 30f), r: 1.15f), Tol);
 
-        [Test] public void MoodDelta_PessimistDoublesNegativeTerms() => Assert.AreEqual(-8f, Mood(P("pessimistic"), starter: false), Tol);
+        [Test] public void MoodDelta_PessimistDoublesNegativeTerms() => Assert.AreEqual(-4f, Mood(P("pessimistic"), starter: false), Tol);
         [Test] public void MoodDelta_FragileScalesLossTerm() => Assert.AreEqual(-12f, Mood(P("fragile"), result: -1), Tol);
         [Test] public void MoodDelta_DecisiveScalesWinTerm() => Assert.AreEqual(20f, Mood(P("decisive"), result: 1), Tol);
-        [Test] public void MoodDelta_SelfishScalesBenchTerm() => Assert.AreEqual(-12f, Mood(P("selfish"), starter: false), Tol);
+        [Test] public void MoodDelta_BenchLowSalary_FlooredAtBenchFloor() => Assert.AreEqual(-2f, Mood(P(), starter: false, sat: -0.5f), Tol);
+        [Test] public void MoodDelta_SelfishBenchLowSalary_FloorScaledByTrait() => Assert.AreEqual(-6f, Mood(P("selfish"), starter: false, sat: -0.5f), Tol);
+        [Test] public void MoodDelta_StarterLowSalary_NotFloored() => Assert.AreEqual(4f - 5f, Mood(P(), sat: -0.5f), Tol);
+        [Test] public void MoodDelta_SelfishScalesBenchTerm() => Assert.AreEqual(-6f, Mood(P("selfish"), starter: false), Tol);
         [Test] public void MoodDelta_PragmaticScalesSalaryTerm() => Assert.AreEqual(14f, Mood(P("pragmatic", "reserved"), sat: 0.5f), Tol);
         [Test] public void MoodDelta_HonestScalesWholeBracket() => Assert.AreEqual(2f, Mood(P("honest")), Tol);
 

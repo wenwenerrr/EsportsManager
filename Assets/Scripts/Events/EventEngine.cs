@@ -355,7 +355,7 @@ namespace EsportsManager.Events
                             float m = x.Value < 0f ? x.Value * p.GetTraitMultiplier(PlayerEffectKeys.NegativeMoodChange) : x.Value;
                             before = p.Mood; p.Mood += m; after = p.Mood; break;
                         case EffectType.Stress:
-                            float s = x.Value > 0f ? x.Value * p.GetTraitMultiplier(PlayerEffectKeys.StressGain) : x.Value;
+                            float s = x.Value > 0f ? x.Value * p.StressGainMultiplier : x.Value;
                             before = p.Stress; p.Stress += s; after = p.Stress; break;
                         default:
                             before = p.Potential; p.AdjustPotential(x.Value); after = p.Potential; break;

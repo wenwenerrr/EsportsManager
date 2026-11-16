@@ -181,6 +181,7 @@ namespace EsportsManager.UI
         public const string ChoicesBadgeFormat = "待决定 {0}";
         public const string ChoicesReview = "已做的决定";
         public const string OnLeaveTag = "请假中";
+        public const string OffLaneTagFormat = "客串{0}";
         public const string OnLeaveCardNote = "请假中，本赛段不能安排行动";
         public const string EventsTitle = "本赛段事件";
         public const string EventsCountFormat = "共 {0} 件";
@@ -233,6 +234,7 @@ namespace EsportsManager.UI
         public const string ErrDimension = "重点维度必须属于所练的阶段";
         public const string ErrUnknownTrainingTarget = "训练目标无效";
         public const string ErrTrainingUnavailable = "当前模式不能训练（缺少比赛配置）";
+        public const string ErrMinorStarter = "{0} 未满 18 岁，不能上场";
         public const string ErrUnknownPlayer = "选手不在阵中";
         public const string ErrGeneric = "这份计划暂时无法执行";
         public const string ErrIncompleteLineup = "首发只有 {0}/{1} 人：在替补卡片上点“上场”补齐后才能结算";
@@ -550,6 +552,7 @@ namespace EsportsManager.UI
                 case PlanErrorCode.UnknownTrainingTarget: return ErrUnknownTrainingTarget;
                 case PlanErrorCode.TrainingUnavailable: return ErrTrainingUnavailable;
                 case PlanErrorCode.UnknownPlayer: return ErrUnknownPlayer;
+                case PlanErrorCode.MinorStarter: return string.Format(ErrMinorStarter, who);
                 case PlanErrorCode.IncompleteLineup: return string.Format(ErrIncompleteLineup, e.Used ?? 0, e.Limit ?? 0);
                 case PlanErrorCode.UnknownTactic: return ErrUnknownTactic;
                 case PlanErrorCode.EventPending: return ErrEventPending;

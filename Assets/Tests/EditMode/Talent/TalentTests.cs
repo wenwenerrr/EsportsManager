@@ -107,7 +107,7 @@ namespace EsportsManager.Tests.Talent
         }
 
         [Test]
-        public void Retirement_Signed33Always_31Half_Free30AfterAgeingAlways_29ThirtyPercent()
+        public void Retirement_SignedRequestBeforeAgeing_Free30AfterAgeingAlways_29ThirtyPercent()
         {
             var w = World(events: false);
             var t = Make(w);
@@ -118,13 +118,13 @@ namespace EsportsManager.Tests.Talent
                 p.ContractYearsLeft = contract;
                 return p;
             }
+            // talent.md rev 4: asked after the finals, before age + 1; next year's age decides
+            Assert.AreEqual(RetireRequest.Forced, t.RetireRequestOf(Aged(32, 3), () => 0.99), "33 next year: forced, whatever the contract");
+            var b = Aged(30, 1);
+            Assert.AreEqual(RetireRequest.Asks, t.RetireRequestOf(b, () => 0.49)); Assert.AreEqual(RetireRequest.None, t.RetireRequestOf(b, () => 0.51));
+            Assert.AreEqual(RetireRequest.Asks, t.RetireRequestOf(Aged(31, 3), () => 0.0), "contract not expired: asks anyway");
             var a = Aged(32, 1); w.Growth.AdvanceYear(a);
-            Assert.AreEqual(33, a.Age); Assert.IsTrue(a.IsContractExpired);
-            Assert.IsTrue(t.RetiresSigned(a, () => 0.99));
-            var b = Aged(30, 1); w.Growth.AdvanceYear(b);
-            Assert.IsTrue(t.RetiresSigned(b, () => 0.49)); Assert.IsFalse(t.RetiresSigned(b, () => 0.51));
-            var c = Aged(32, 3); w.Growth.AdvanceYear(c);
-            Assert.IsFalse(t.RetiresSigned(c, () => 0.0), "contract not expired");
+            Assert.IsTrue(t.MustRetire(a));
             var f = Aged(30, 0); w.Growth.AdvanceYear(f);
             Assert.AreEqual(31, f.Age); Assert.IsTrue(t.RetiresFree(f, () => 0.99));
             var g = Aged(29, 0); w.Growth.AdvanceYear(g);
@@ -162,7 +162,7 @@ namespace EsportsManager.Tests.Talent
         }
 
         [Test]
-        public void Scout_Costs50k_Age17To20_GivenLane_Contract3()
+        public void Scout_Costs50k_Age16To19_GivenLane_Contract3()
         {
             var w = World(events: false);
             var c = w.Clubs[0];
@@ -170,7 +170,7 @@ namespace EsportsManager.Tests.Talent
             int n = c.Team.Roster.Count;
             var p = w.Scout(c, "support");
             Assert.AreEqual(funds - 50000, c.Team.Funds);
-            Assert.That(p.Age, Is.InRange(17, 20));
+            Assert.That(p.Age, Is.InRange(16, 19));
             Assert.AreEqual("support", p.MainLane);
             Assert.AreEqual(3, p.ContractYearsLeft);
             Assert.AreEqual(n + 1, c.Team.Roster.Count);

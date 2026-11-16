@@ -66,6 +66,8 @@ namespace EsportsManager.Segments
         UnknownTrainingTarget,
         /// <summary>Story 012: training needs the growth system, which needs the match phase mapping (session without a match config).</summary>
         TrainingUnavailable,
+        /// <summary>talent.md rev 4: a player under talent.adult_age cannot start (PlayerId).</summary>
+        MinorStarter,
     }
 
     /// <summary>Machine-readable plan error. Fields that do not apply to the code are null.</summary>

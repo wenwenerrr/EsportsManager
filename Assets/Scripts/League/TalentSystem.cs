@@ -5,6 +5,17 @@ using EsportsManager.Players;
 
 namespace EsportsManager.Leagues
 {
+    /// <summary>A signed player's retirement request after the finals (talent.md rev 4).</summary>
+    public enum RetireRequest
+    {
+        /// <summary>No request.</summary>
+        None = 0,
+        /// <summary>He asks to retire: agree / retain / sell.</summary>
+        Asks = 1,
+        /// <summary>He reaches the mandatory age: retires, notice only.</summary>
+        Forced = 2,
+    }
+
     /// <summary>
     /// The talent system (design/gdd/talent.md rev 3): player generation (potential first, dimensions as fractions of it, initial
     /// focus and the generation specialty check through <see cref="GrowthSystem"/>), the supply mean (F1), the national scouting
@@ -112,12 +123,21 @@ namespace EsportsManager.Leagues
             return Math.Max(_t.scoutT0, Math.Min(_t.scoutTMax, _t.scoutT0 + _t.scoutT1 * need));
         }
 
-        /// <summary>Retirement of a signed player AFTER the yearly age + 1 (contract expired and >= 31: 50%; >= 33: always).</summary>
-        public bool RetiresSigned(Player p, Func<double> u)
+        /// <summary>
+        /// Retirement request of a signed player BEFORE the yearly age + 1 (talent.md rev 4 退役请求): next year's age >= must age
+        /// (33) -> <see cref="RetireRequest.Forced"/>; next year's age >= retire_signed_age (31) -> <see cref="RetireRequest.Asks"/>
+        /// with retire_signed_chance (50%), whatever the contract; else none. <paramref name="u"/> is drawn only when needed.
+        /// </summary>
+        public RetireRequest RetireRequestOf(Player p, Func<double> u)
         {
-            if (!p.IsContractExpired || p.Age < _t.retireSignedAge) return false;
-            return p.Age >= _t.retireSignedMustAge || u() < _t.retireSignedChance;
+            int next = p.Age + 1;
+            if (next >= _t.retireSignedMustAge) return RetireRequest.Forced;
+            if (next >= _t.retireSignedAge && u() < _t.retireSignedChance) return RetireRequest.Asks;
+            return RetireRequest.None;
         }
+
+        /// <summary>True when a signed player must retire at his current (already increased) age (>= retire_signed_must_age).</summary>
+        public bool MustRetire(Player p) => p.Age >= _t.retireSignedMustAge;
 
         /// <summary>Retirement of a free agent AFTER the yearly age + 1 (> 30: always; >= 28: 30%).</summary>
         public bool RetiresFree(Player p, Func<double> u)

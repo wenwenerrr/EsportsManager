@@ -6,7 +6,7 @@
     "popularity_min": 20, "popularity_max": 80,
     "familiarity_min": 40, "familiarity_max": 70,
     "opening_sponsors": 2, "sponsor_segments_min": 1, "sponsor_segments_max": 4,
-    "pool_per_lane": 16, "pool_age_min": 17, "pool_age_max": 30,
+    "pool_per_lane": 16, "pool_age_min": 18, "pool_age_max": 30,
     "roster_base": 6, "roster_extra_clubs": 4,
     "opening_league_popularity": 50,
     "contract_years_min": 1, "contract_years_max": 3,
@@ -38,25 +38,26 @@
     "mean_base": 50, "mean_per_popularity": 15, "sigma": 10, "potential_min": 40, "potential_max": 84,
     "youth_count": 8, "youth_age_min": 17, "youth_age_max": 19,
     "free_count": 3, "free_age_min": 21, "free_age_max": 27,
-    "youth_contract": 3, "free_contract": 2, "scout_contract": 3, "scout_age_min": 17, "scout_age_max": 20,
-    "scout_cost": 50000, "scout_t0": 0.05, "scout_t1": 0.05, "scout_t_max": 0.10, "scout_weak_margin": 5,
+    "youth_contract": 3, "free_contract": 2, "scout_contract": 3, "scout_age_min": 16, "scout_age_max": 19, "adult_age": 18,
+    "scout_cost": 50000, "scout_salary": 80000, "scout_t0": 0.05, "scout_t1": 0.05, "scout_t_max": 0.10, "scout_weak_margin": 5,
     "pool_cap": 35,
     "retire_signed_age": 31, "retire_signed_chance": 0.5, "retire_signed_must_age": 33,
+    "retain_mood_drop": 15, "retain_stress_mult": 1.3,
     "retire_free_age": 28, "retire_free_chance": 0.3, "retire_free_must_above": 30,
     "emergency_age": 23
   },
   "economy": {
     "honor_factor": 0.7, "specialty_factor": 0.15,
-    "value_base": 500000, "value_specialty": 0.25, "value_youth_age": 32, "value_youth_per_year": 8,
-    "value_weight_rating": 1, "value_weight_potential": 1, "value_weight_youth": 0.6,
+    "value_base": 1200000, "value_specialty": 0.25, "value_honor": 0.3, "value_age_from": 30, "value_age_discount": [0.85, 0.7, 0.55, 0.4], "value_youth_age": 32, "value_youth_per_year": 8,
+    "value_weight_rating": 2, "value_weight_potential": 0.8, "value_weight_youth": 0.3, "value_exponent": 4,
     "fire_sale": 0.6, "repay": 0.5, "wage_index": 1.0,
     "young_age": 23, "old_age": 28,
     "young_year_factors": [1.0, 1.06, 1.12], "old_year_factors": [1.0, 0.96, 0.92],
     "salary_random": 0.1, "sign_years": 2,
     "honor_split": [70, 50, 30, 30, 0, 0, 0, 0], "honor_finals": [100, 80, 60, 60, 0, 0, 0, 0],
-    "wi_kappa": 0.25, "wi_ref": 0.942, "wi_min": 0.8, "wi_max": 1.3,
+    "wi_kappa": 0.05, "wi_ref": 0.942, "wi_min": 0.8, "wi_max": 1.3,
     "satisfaction_min": -0.5, "satisfaction_max": 0.2, "satisfaction_dead_zone": 0.1,
-    "reneg_ratio": 1.2, "reneg_mood_drop": 15, "debt_line": 0.25
+    "reneg_ratio": 1.2, "wants_transfer_mood": 30, "minor_salary": 0.5, "debt_line": 0.25
   },
   "media": {
     "max_per_segment": 2, "chance_base": 0.1, "chance_per_popularity": 0.5, "chance_max": 0.6,
@@ -69,7 +70,7 @@
     "dismissal_ranks": [5, 8], "dismissal_offers": 3
   },
   "transfer": {
-    "bench_renew": 1.5, "renew_young_max_age": 23, "renew_mid_max_age": 27, "renew_age_test_above": 28,
+    "bench_renew": 1.0, "renew_young_max_age": 23, "renew_mid_max_age": 27, "renew_age_test_above": 28,
     "poach_offers_per_club": 2, "fee_min": 1.0, "fee_max": 1.3, "poach_weak_lane_bonus": 1.5, "poach_wants_bonus": 2,
     "poach_contract_years": 2,
     "retain_mult": 1.1, "ai_accept_fee": 1.2, "retain_value_ratio": 1.5,
@@ -77,7 +78,7 @@
     "league_start_factor": 0.4, "listed_start_min": 0.5, "listed_start_max": 0.8, "listed_contract_base": 0.85, "listed_contract_per_year": 0.1,
     "step_min": 5000, "step_pct": 0.05, "price_round": 100,
     "bid_base": 0.9, "bid_need": 0.5, "bid_aggression": 0.2, "bid_noise": 0.1,
-    "reserve_segments": 2, "max_listed": 2,
+    "reserve_segments": 2, "max_listed": 2, "ai_sell_min": 100000, "ai_scout_max": 1,
     "auction_youth_contract": 3, "auction_free_contract": 2, "resign_contract": 2, "resign_target": 6
   },
   "choice_rules": [

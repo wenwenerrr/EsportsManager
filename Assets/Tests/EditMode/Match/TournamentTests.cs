@@ -131,7 +131,7 @@ namespace EsportsManager.Tests.Matches
             Assert.AreEqual(3, ev.Placing[semi1.Loser]);
             Assert.AreEqual(3, ev.Placing[semi2.Loser]);
             foreach (var r in rank.Skip(4)) Assert.AreEqual(r.Rank, ev.Placing[r.ClubIndex], "5-8 by regular-season rank");
-            long[] prizeByPlace = { 0, 80000, 50000, 30000, 30000, 10000, 10000, 10000, 10000 };
+            long[] prizeByPlace = { 0, 150000, 100000, 60000, 60000, 20000, 20000, 20000, 20000 };
             int[] pointsByPlace = { 0, 10, 7, 5, 5, 3, 2, 1, 0 };
             for (int c = 0; c < 8; c++)
             {
@@ -274,7 +274,7 @@ namespace EsportsManager.Tests.Matches
             Assert.AreEqual(5, ev.PlayoffSeries[1].BestOf);
             Assert.AreEqual(7, ev.PlayoffSeries[2].BestOf);
             Assert.AreEqual(4, Math.Max(ev.PlayoffSeries[2].Result.ScoreA, ev.PlayoffSeries[2].Result.ScoreB));
-            long[] prize = { 300000, 180000, 90000, 90000 }; // economy.md F8: finals x1.5
+            long[] prize = { 800000, 450000, 250000, 250000 }; // economy.md rev 4 F8 candidates
             for (int pos = 0; pos < 4; pos++) Assert.AreEqual(prize[pos], ev.Prize[ev.FinalOrder[pos]]);
             for (int c = 0; c < 8; c++)
                 if (!ev.Seeds.Contains(c)) { Assert.AreEqual(0, ev.Placing[c]); Assert.AreEqual(0, ev.Prize[c]); }

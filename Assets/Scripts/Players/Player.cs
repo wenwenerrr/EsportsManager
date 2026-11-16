@@ -33,8 +33,21 @@ namespace EsportsManager.Players
 
         /// <summary>Stable unique id (assigned by <see cref="PlayerGenerator"/>); key for pair data and saves.</summary>
         public long Id { get; }
-        /// <summary>Display name.</summary>
-        public string Name { get; }
+        /// <summary>Display name (the player club may rename its players, talent.md 改名; the name stays with the player).</summary>
+        public string Name { get; private set; }
+
+        /// <summary>Extra stress-gain multiplier of a retained retiree (talent.md 挽留; 1 = none). Applied with the stress_gain trait multiplier.</summary>
+        public float RetainStressMult { get; set; } = 1f;
+
+        /// <summary>Multiplier of every positive stress gain: stress_gain trait multiplier x <see cref="RetainStressMult"/>.</summary>
+        public float StressGainMultiplier => GetTraitMultiplier(PlayerEffectKeys.StressGain) * RetainStressMult;
+
+        /// <summary>Renames the player (non-empty; uniqueness is the league's job).</summary>
+        public void Rename(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("Name must not be empty.", nameof(name));
+            Name = name.Trim();
+        }
         /// <summary>Age in years.</summary>
         public int Age { get; private set; }
         /// <summary>Main lane id.</summary>

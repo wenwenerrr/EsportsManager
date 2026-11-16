@@ -63,23 +63,48 @@ namespace EsportsManager.Tests.Economy
         public void WageIndex_NegativeFeedbackAroundRref()
         {
             var e = W().Economy;
+            // wi_kappa 0.05 (12-yr sim 2026-11-05: 0.25 drove WI to the 1.3 cap)
             double[] r = { 1.06, 2.0, 0.3, 1.0, 3.0, 0.1, 0.942 };
-            double[] exp = { 1.031, 1.281, 0.830, 1.015, 1.3, 0.8, 1.0 };
+            double[] exp = { 1.0063, 1.0562, 0.9659, 1.0031, 1.1092, 0.9553, 1.0 };
             for (int i = 0; i < r.Length; i++) Assert.AreEqual(exp[i], e.NextWageIndex(1.0, r[i]), 0.0006, "R " + r[i]);
+            Assert.AreEqual(1.3, e.NextWageIndex(1.29, 3.0), 1e-6, "clamped at wi_max");
+            Assert.AreEqual(0.8, e.NextWageIndex(0.8, 0.1), 1e-6, "clamped at wi_min");
         }
 
         // ------------------------------------------------------------ AC4 F4
 
         [Test]
-        public void Value_F4Example_49_95Wan_UsesTheEstimateNotTheTruePotential()
+        public void Value_F4Example_54_25Wan_UsesTheEstimateNotTheTruePotential()
         {
             var w = W();
             var p = MakePlayer(w, "jungle", 21, 75f, potential: 80f);
             p.AddSpecialty("any_specialty");
-            Assert.AreEqual(499500, w.Economy.Value(p), 50);
+            // WS = (75x2 + 80x0.8 + 88x0.3) / 3.1 = 77.55; 1 200 000 x 0.7755^4 x 1.25 = 542 478
+            Assert.AreEqual(542478, w.Economy.Value(p), 50);
             var q = MakePlayer(w, "jungle", 21, 75f, potential: 70f, bias: 10f);
             q.AddSpecialty("any_specialty");
             Assert.AreEqual(w.Economy.Value(p), w.Economy.Value(q), 1e-6, "same estimate, different true potential");
+        }
+
+        [Test]
+        public void Value_Convex_FreshRookieBelowFlipCost_StarAboveFourRookies()
+        {
+            var w = W();
+            var rookie = MakePlayer(w, "mid", 17, 47f, potential: 61f);
+            var star = MakePlayer(w, "mid", 25, 85f, potential: 85f);
+            // scout_cost 5 wan + about 5 wan rookie salary: flipping a fresh rookie must not pay (12-yr sim 2026-11-05: sold for ~34 wan)
+            Assert.Less(w.Economy.Value(rookie), 150000);
+            Assert.Greater(w.Economy.Value(star), 4 * w.Economy.Value(rookie));
+        }
+
+        [Test]
+        public void Satisfaction_MinorOnLowSalary_NeverNegative_AdultSameSalaryNegative()
+        {
+            var w = W();
+            var kid = MakePlayer(w, "mid", 16, 60f); kid.Salary = 10000;
+            var adult = MakePlayer(w, "mid", 20, 60f); adult.Salary = 10000;
+            Assert.AreEqual(0f, w.Economy.Satisfaction(kid));
+            Assert.Less(w.Economy.Satisfaction(adult), 0f);
         }
 
         // ------------------------------------------------------------ AC5 F5, AC12 breakdown
@@ -126,20 +151,22 @@ namespace EsportsManager.Tests.Economy
             Assert.AreEqual(w.Economy.Satisfaction(p), c.Runner.SalarySatisfactionSource(p));
         }
 
-        // ------------------------------------------------------------ AC7 renegotiation trigger
+        // ------------------------------------------------------------ AC7 rev 4: no renegotiation, "wants a transfer" only
 
         [Test]
-        public void Renegotiation_TriggerAt1_2TimesSalary_WithContractLeft()
+        public void WantsTransfer_UnderpaidBy1_2AndMoodBelow30_Only()
         {
             var w = W();
-            var p = MakePlayer(w, "top", 24, 70f, contract: 1);
+            var p = MakePlayer(w, "top", 24, 70f, contract: 2);
             double m = w.Economy.MarketSalary(p);
             p.Salary = (int)Math.Floor(m / 1.2);
-            Assert.IsTrue(w.Economy.WantsRenegotiation(p));
+            p.Mood = 29f;
+            Assert.IsTrue(w.Economy.WantsTransfer(p));
+            p.Mood = 30f;
+            Assert.IsFalse(w.Economy.WantsTransfer(p), "mood >= 30");
+            p.Mood = 10f;
             p.Salary = (int)Math.Ceiling(m / 1.2) + 10;
-            Assert.IsFalse(w.Economy.WantsRenegotiation(p));
-            p.Salary = 1000; p.ContractYearsLeft = 0;
-            Assert.IsFalse(w.Economy.WantsRenegotiation(p), "expired contracts go to renewal instead");
+            Assert.IsFalse(w.Economy.WantsTransfer(p), "not underpaid enough");
         }
 
         // ------------------------------------------------------------ AC8 / AC9 self-rescue, loans
@@ -179,8 +206,10 @@ namespace EsportsManager.Tests.Economy
             w.Ai.PickLineup(c);
             var win = new TransferWindow(w, 0, -1);
             Assert.Greater(c.Debt, 0.25 * TransferWindow.WageBill(c));
-            Assert.AreEqual(WindowChoice.Sell, win.AiChoice(c, 1000, out var sell, out _));
-            Assert.IsNotNull(c.Team.LaneOf(sell.Single()), "the highest-paid listable starter");
+            win.AiListings(c);
+            var sell = win.Lots.Where(l => l.SellerId == c.Id).ToList();
+            Assert.IsNotNull(c.Team.LaneOf(sell.Single().Player), "the highest-paid listable starter");
+            Assert.IsTrue(sell.Single().Forced);
             var pl = w.Clubs[1];
             w.TakeOver(new JobOffer { ClubId = 1, Tier = OfferTier.Mid }, pl.Name);
             while (pl.Team.Roster.Count > 5) pl.Team.RemovePlayer(pl.Team.Roster.Last(p => pl.Team.LaneOf(p) == null));
@@ -206,6 +235,25 @@ namespace EsportsManager.Tests.Economy
             Assert.AreEqual(win.PoachFee(a, p) > 0, win.PoachFee(b, p) > 0);
         }
 
+        [Test]
+        public void FinalsHonor_GoesToTheLineup_BenchGetsNone()
+        {
+            var w = W();
+            while (!(w.Season.Phase == EventPhase.Prepare && w.Season.Current.Event.Type == EventType.Finals))
+            {
+                if (w.Season.Phase != EventPhase.None) { w.Season.AutoPlay(); continue; }
+                w.BeginSegment(); w.ResolveSegment(null);
+                if (w.Season.Phase != EventPhase.None && w.Season.Current.Event.Type != EventType.Finals) w.Season.AutoPlay();
+            }
+            foreach (var c in w.Clubs) { c.Team.Funds = 50_000_000; foreach (var p in c.Team.Roster) w.Market(p).HonorThisYear = 0f; }
+            var bench = w.Clubs.SelectMany(c => c.Team.Roster.Where(p => c.Team.LaneOf(p) == null)).ToList();
+            Assert.IsNotEmpty(bench, "fixture needs bench players");
+            w.Season.PlayFinals();
+            var champ = w.Clubs[w.Season.Current.Event.FinalOrder[0]];
+            Assert.IsTrue(champ.Team.Starters().All(p => w.Market(p).HonorThisYear == 100f), "the champion's lineup gets 100");
+            Assert.IsTrue(bench.All(p => w.Market(p).HonorThisYear == 0f), "the bench did not play the event");
+        }
+
         // ------------------------------------------------------------ AC11 prize before the funds check, ledger
 
         [Test]
@@ -225,9 +273,9 @@ namespace EsportsManager.Tests.Economy
             var ev = w.Season.Current.Event;
             int champ = ev.FinalOrder[0];
             var ch = w.Clubs[champ];
-            Assert.AreEqual(300000 - 1, ch.Team.Funds, "prize booked, then the check: no fire sale");
+            Assert.AreEqual(800000 - 1, ch.Team.Funds, "prize booked, then the check: no fire sale");
             Assert.AreEqual(counts[champ], ch.Team.Roster.Count);
-            Assert.AreEqual(prizeBefore[champ] + 300000, ch.Ledger.Prizes);
+            Assert.AreEqual(prizeBefore[champ] + 800000, ch.Ledger.Prizes);
             var outside = w.Clubs.First(c => ev.Placing[c.Id] == 0);
             Assert.IsTrue(outside.Team.Funds >= 0, "non-finalists were rescued");
         }

@@ -4,6 +4,7 @@
     "references": [
         "EsportsManager.Runtime",
         "EsportsManager.UI",
+        "EsportsManager.Editor",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

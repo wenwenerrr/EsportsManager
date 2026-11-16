@@ -111,6 +111,12 @@ namespace EsportsManager.Teams
         /// <summary>All rostered players, in the order they were added.</summary>
         public IReadOnlyList<Player> Roster => _roster;
 
+        /// <summary>Players younger than this may not start (talent.md 未满 18 岁; the league sets talent.adult_age; 0 = no limit).</summary>
+        public int MinStarterAge { get; set; }
+
+        /// <summary>True when <paramref name="p"/> is old enough to start (<see cref="MinStarterAge"/>).</summary>
+        public bool CanStart(Player p) => p != null && p.Age >= MinStarterAge;
+
         /// <summary>Creates an empty team. Validates that the team config covers the player config's lanes.</summary>
         /// <param name="config">Team tuning (validated).</param>
         /// <param name="players">Player config; its lanes are the lineup slots.</param>
@@ -182,6 +188,7 @@ namespace EsportsManager.Teams
             RequireLane(laneId);
             if (player == null) throw new ArgumentNullException(nameof(player));
             if (!IsRostered(player)) throw new InvalidOperationException("Player " + player.Id + " is not on the roster, cannot start.");
+            if (player.Age < MinStarterAge) throw new InvalidOperationException("Player " + player.Id + " is under " + MinStarterAge + " and cannot start.");
             string current = LaneOf(player);
             if (current == laneId) return;
             if (current != null) throw new InvalidOperationException("Player " + player.Id + " already starts in lane '" + current + "'.");

@@ -36,7 +36,7 @@ namespace EsportsManager.Tests.UI
             Assert.IsTrue(s.InTransferWindow);
             Assert.IsTrue(ui.TransferOpen);
             Assert.IsNotNull(root.Q("transfer-steps"));
-            Assert.AreEqual(7, root.Q("transfer-steps").childCount, "更替 → 重谈 → 续约 → 挖角 → 三选一 → 拍卖 → 补签");
+            Assert.AreEqual(7, root.Q("transfer-steps").childCount, "退役 → 更替 → 续约 → 挖角 → 转会桌 → 拍卖 → 完成");
             Assert.IsNotNull(root.Q("funds-runway"));
         }
 
@@ -50,28 +50,32 @@ namespace EsportsManager.Tests.UI
             {
                 switch (win.Waiting)
                 {
-                    case TransferWait.Renegotiation:
-                        Assert.IsNotNull(root.Q("reneg-list"));
-                        Assert.IsNotNull(root.Q("salary-breakdown"));
-                        foreach (var r in win.Renegotiations.Where(r => r.ClubId == me.Id && r.Agreed == null).ToList()) ui.AnswerRenegotiation(r.Player.Id, true);
+                    case TransferWait.Retirement:
+                        Assert.IsNotNull(root.Q("retire-list"));
+                        foreach (var r in win.Retirements.Where(r => r.ClubId == me.Id && r.Answer == null).ToList()) ui.AnswerRetirement(r.Player.Id, RetireAnswer.Agree);
                         ui.TransferNext();
                         break;
                     case TransferWait.Renewal:
                         Assert.IsNotNull(root.Q("renew-list"));
+                        Assert.IsNotNull(root.Q("salary-breakdown"));
                         foreach (var r in win.Renewals.Where(r => r.ClubId == me.Id && r.Years == null).ToList()) ui.Renew(r.Player.Id, 1);
                         ui.TransferNext();
                         break;
-                    case TransferWait.PoachTargets: Assert.IsNotNull(root.Q("poach-list")); ui.TransferNext(); break;
                     case TransferWait.PoachResponse: Assert.IsNotNull(root.Q("poach-popup")); ui.RespondPoach(true); break;
-                    case TransferWait.ThreeChoice: Assert.IsNotNull(root.Q("three-choice")); ui.ChooseAuction(); break;
                     case TransferWait.AuctionBid: Assert.IsNotNull(root.Q("bid-panel")); ui.BidExit(); break;
                     case TransferWait.AuctionReview: Assert.IsNotNull(root.Q("auction-review")); ui.TransferNext(); break;
-                    case TransferWait.Resign:
-                        Assert.IsNotNull(root.Q("resign-list")); Assert.IsNotNull(root.Q("finish-window"));
-                        while (win.CanFinish() != TransferError.None)
+                    case TransferWait.Hub:
+                        Assert.IsNotNull(root.Q("transfer-hub")); Assert.IsNotNull(root.Q("hub-lanes")); Assert.IsNotNull(root.Q("finish-window"));
+                        foreach (var t in new[] { HubTab.Poach, HubTab.Scout, HubTab.Auction, HubTab.FreeMarket })
                         {
-                            var miss = s.World.MissingLanes(me);
-                            ui.SignFree(win.SignablePool().First(p => miss.Count == 0 || miss.Contains(p.MainLane)).Id);
+                            ui.SetHubTab(t);
+                            Assert.IsNotNull(root.Q("hub-tab-" + t.ToString().ToLowerInvariant()));
+                        }
+                        if (!win.AuctionDone) { ui.EnterAuction(); break; }
+                        for (int g = 0; g < 10 && win.CanFinish() != TransferError.None; g++)
+                        {
+                            var miss = win.PlayerMissingLanes();
+                            ui.SignFree(win.SignablePool().First(p => me.Team.CanStart(p) && (miss.Count == 0 || miss.Contains(p.MainLane))).Id);
                         }
                         ui.FinishWindow();
                         break;
@@ -89,7 +93,7 @@ namespace EsportsManager.Tests.UI
         {
             var s = GameSession.FromJson(Data("player_config.json"), Data("team_config.json"), Data("segment_config.json"),
                 Data("match_config.json"), Data("event_config.json"), Data("league_config.json"), 20261103);
-            foreach (var k in new[] { NewsKind.Poach, NewsKind.AuctionBuy, NewsKind.ForcedListing, NewsKind.Retain })
+            foreach (var k in new[] { NewsKind.Poach, NewsKind.AuctionBuy, NewsKind.ForcedListing, NewsKind.Retain, NewsKind.FreeMarketSale, NewsKind.Retirement })
             {
                 var t = LeagueWidgets.NewsText(s, new NewsItem { Kind = k, ClubName = "A", OtherClubName = "B", PlayerName = "P", Amount = 1000 });
                 StringAssert.Contains("P", t, k.ToString());

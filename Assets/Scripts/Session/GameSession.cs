@@ -17,6 +17,8 @@ namespace EsportsManager.Session
         public long Id;
         /// <summary>Display name.</summary>
         public string Name;
+        /// <summary>Name of the lane he starts in when it is not his main lane, else null.</summary>
+        public string OffLaneName;
         /// <summary>Age in years.</summary>
         public int Age;
         /// <summary>Main lane id.</summary>
@@ -656,6 +658,7 @@ namespace EsportsManager.Session
             if (lane != null) Team.ClearStarter(lane);
             else
             {
+                if (!Team.CanStart(p)) { error = new PlanError { Code = PlanErrorCode.MinorStarter, PlayerId = playerId }; return false; }
                 if (Team.GetStarter(p.MainLane) != null) Team.ClearStarter(p.MainLane);
                 Team.SetStarter(p.MainLane, p);
             }
@@ -880,6 +883,8 @@ namespace EsportsManager.Session
                 Rating = p.GetLaneScore(p.MainLane),
                 HighStress = p.Stress > _segment.mood.highStressThreshold,
             };
+            string at = Team.LaneOf(p);
+            if (at != null && at != p.MainLane) card.OffLaneName = _players.FindLane(at).displayName;
             for (int k = 0; k < Player.FocusPhases; k++) card.Focus[k] = p.GetFocus(k);
             var owned = new List<string>();
             foreach (var id in p.Specialties) owned.Add(SpecialtyName(id));

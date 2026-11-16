@@ -31,6 +31,8 @@
     "mood": {
         "result": 8,
         "play": 4,
+        "bench_idle": 2,
+        "bench_floor": 2,
         "salary": 10,
         "chemistry": 5,
         "stress": 6,

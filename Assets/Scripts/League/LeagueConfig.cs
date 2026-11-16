@@ -77,6 +77,9 @@ namespace EsportsManager.Leagues
             if (e.wiMin <= 0f || e.wiMax < e.wiMin || e.wiRef <= 0f || e.wiKappa < 0f) Fail("economy wage index: 0 < wi_min <= wi_max, wi_ref > 0, wi_kappa >= 0.");
             if (e.satisfactionMin > 0f || e.satisfactionMax < 0f || e.satisfactionDeadZone < 0f) Fail("economy satisfaction bounds must bracket 0.");
             if (e.renegRatio <= 0f) Fail("economy reneg_ratio must be > 0.");
+            if (e.valueAgeDiscount == null || e.valueAgeDiscount.Length < 1 || e.valueHonor < 0f || e.minorSalary <= 0f) Fail("economy: value_age_discount needs >= 1 value, value_honor >= 0, minor_salary > 0.");
+            if (e.valueExponent < 0f) Fail("economy value_exponent must be >= 0 (0 = 1).");
+            if (t.adultAge < t.scoutAgeMin - 2 || t.scoutAgeMax < t.scoutAgeMin || t.retainStressMult < 1f) Fail("talent: scout ages min <= max, adult_age plausible, retain_stress_mult >= 1.");
             var md = media;
             if (md == null) Fail("media is missing.");
             if (md.maxPerSegment < 0 || md.chanceMax < 0f || md.chanceMax > 1f || md.incomeLivestreamMult < 0f) Fail("media: max_per_segment >= 0, chance_max in [0, 1], income_livestream_mult >= 0.");
@@ -88,7 +91,7 @@ namespace EsportsManager.Leagues
                 Fail("crisis.dismissal_ranks must be [lo, hi] within 1..club_count holding at least dismissal_offers (>= 1) clubs.");
             var x = transfer;
             if (x == null) Fail("transfer is missing.");
-            if (x.poachOffersPerClub < 0 || x.lotsYouth < 0 || x.lotsFree < 0 || x.maxListed < 1) Fail("transfer counts must be >= 0 (max_listed >= 1).");
+            if (x.poachOffersPerClub < 0 || x.lotsYouth < 0 || x.lotsFree < 0 || x.maxListed < 1 || x.aiScoutMax < 0) Fail("transfer counts must be >= 0 (max_listed >= 1).");
             if (x.stepMin <= 0f || x.stepPct < 0f || x.priceRound <= 0f) Fail("transfer bid step must be positive.");
             if (x.feeMax < x.feeMin || x.listedStartMax < x.listedStartMin) Fail("transfer ranges must be min <= max.");
             if (x.resignTarget < ai.minRoster || x.resignTarget > ai.maxRoster) Fail("transfer.resign_target must be within the roster limits.");
@@ -167,13 +170,17 @@ namespace EsportsManager.Leagues
         public float talentChance, talentPotentialMin, talentPotentialMax, meanBase, meanPerPopularity, sigma, potentialMin, potentialMax;
         public int youthCount, youthAgeMin, youthAgeMax, freeCount, freeAgeMin, freeAgeMax;
         public int youthContract, freeContract, scoutContract, scoutAgeMin, scoutAgeMax;
-        public float scoutCost, scoutT0, scoutT1, scoutTMax, scoutWeakMargin;
+        /// <summary>Players younger than adult_age may not start (talent.md 未满 18 岁).</summary>
+        public int adultAge;
+        public float scoutCost, scoutSalary, scoutT0, scoutT1, scoutTMax, scoutWeakMargin;
         public int poolCap;
         public int retireSignedAge;
         public float retireSignedChance;
         public int retireSignedMustAge, retireFreeAge;
         public float retireFreeChance;
         public int retireFreeMustAbove, emergencyAge;
+        /// <summary>Retained retiree (挽留): one-off mood drop and the stress-gain multiplier for the rest of his career.</summary>
+        public float retainMoodDrop, retainStressMult;
     }
 
     /// <summary>economy.md pieces (see league_config.json "economy").</summary>
@@ -181,8 +188,14 @@ namespace EsportsManager.Leagues
     public sealed class LeagueEconomyConfig
     {
         public float honorFactor, specialtyFactor, valueBase, valueSpecialty;
+        /// <summary>F4 honor share of the value (v_h) and the age discount: value_age_discount[i] applies at age value_age_from + i (last entry beyond).</summary>
+        public float valueHonor;
+        public int valueAgeFrom;
+        public float[] valueAgeDiscount;
         public int valueYouthAge;
         public float valueYouthPerYear, valueWeightRating, valueWeightPotential, valueWeightYouth;
+        /// <summary>F4 convexity: WS/100 is raised to this power (0 / absent = 1, the linear rev 4 formula).</summary>
+        public float valueExponent;
         public float fireSale, repay, wageIndex;
         public int youngAge, oldAge;
         public float[] youngYearFactors, oldYearFactors;
@@ -194,8 +207,10 @@ namespace EsportsManager.Leagues
         public float wiKappa, wiRef, wiMin, wiMax;
         /// <summary>Salary satisfaction clamp and dead zone (mood m_salary term).</summary>
         public float satisfactionMin, satisfactionMax, satisfactionDeadZone;
-        /// <summary>F6 renegotiation trigger ratio and the mood drop on a refusal.</summary>
-        public float renegRatio, renegMoodDrop;
+        /// <summary>"想转会" when market &gt;= reneg_ratio x salary and mood &lt; wants_transfer_mood (F6 rev 4: no in-contract renegotiation).</summary>
+        public float renegRatio, wantsTransferMood;
+        /// <summary>Salary factor of players signed below talent.adult_age.</summary>
+        public float minorSalary;
         /// <summary>F7 debt line (share of yearly wages) for the forced listing.</summary>
         public float debtLine;
     }
@@ -256,6 +271,9 @@ namespace EsportsManager.Leagues
         public float reserveSegments;
         /// <summary>Most players one club lists.</summary>
         public int maxListed;
+        /// <summary>AI retirement answer: sell (list) when the discounted value is at least ai_sell_min; scouting picks per AI window.</summary>
+        public float aiSellMin;
+        public int aiScoutMax;
         /// <summary>Contracts of auction buys (youth / free), re-signs and the re-sign target roster.</summary>
         public int auctionYouthContract, auctionFreeContract, resignContract, resignTarget;
     }
@@ -361,20 +379,24 @@ namespace EsportsManager.Leagues
         {
             public float talent_chance, talent_potential_min, talent_potential_max, mean_base, mean_per_popularity, sigma, potential_min, potential_max;
             public int youth_count, youth_age_min, youth_age_max, free_count, free_age_min, free_age_max;
-            public int youth_contract, free_contract, scout_contract, scout_age_min, scout_age_max;
-            public float scout_cost, scout_t0, scout_t1, scout_t_max, scout_weak_margin;
+            public int youth_contract, free_contract, scout_contract, scout_age_min, scout_age_max, adult_age;
+            public float scout_cost, scout_salary, scout_t0, scout_t1, scout_t_max, scout_weak_margin;
             public int pool_cap;
             public int retire_signed_age;
             public float retire_signed_chance;
             public int retire_signed_must_age, retire_free_age;
             public float retire_free_chance;
             public int retire_free_must_above, emergency_age;
+            public float retain_mood_drop, retain_stress_mult;
         }
         [Serializable] private sealed class EconDto
         {
-            public float honor_factor, specialty_factor, value_base, value_specialty;
+            public float honor_factor, specialty_factor, value_base, value_specialty, value_honor;
+            public int value_age_from;
+            public float[] value_age_discount;
             public int value_youth_age;
             public float value_youth_per_year, value_weight_rating, value_weight_potential, value_weight_youth;
+            public float value_exponent;
             public float fire_sale, repay, wage_index;
             public int young_age, old_age;
             public float[] young_year_factors, old_year_factors;
@@ -383,7 +405,7 @@ namespace EsportsManager.Leagues
             public float[] honor_split, honor_finals;
             public float wi_kappa, wi_ref, wi_min, wi_max;
             public float satisfaction_min, satisfaction_max, satisfaction_dead_zone;
-            public float reneg_ratio, reneg_mood_drop, debt_line;
+            public float reneg_ratio, wants_transfer_mood, minor_salary, debt_line;
         }
         [Serializable] private sealed class MediaDto
         {
@@ -409,6 +431,8 @@ namespace EsportsManager.Leagues
             public float bid_base, bid_need, bid_aggression, bid_noise;
             public float reserve_segments;
             public int max_listed;
+            public float ai_sell_min;
+            public int ai_scout_max;
             public int auction_youth_contract, auction_free_contract, resign_contract, resign_target;
         }
         [Serializable] private sealed class RuleDto { public string event_id, kind; }

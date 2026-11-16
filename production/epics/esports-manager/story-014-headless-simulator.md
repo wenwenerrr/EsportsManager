@@ -1,7 +1,7 @@
 # Story 014: 自动模拟器与平衡验证
 
 > **Epic**: 战队经理人 MVP
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: L

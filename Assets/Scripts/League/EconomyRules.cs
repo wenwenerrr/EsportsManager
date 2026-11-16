@@ -21,14 +21,18 @@ namespace EsportsManager.Leagues
     }
 
     /// <summary>
-    /// The economy formulas (design/gdd/economy.md rev 3): F1 market salary with honor (F2, per player via <see cref="HonorOf"/>)
-    /// and the wage index (F3, <see cref="WageIndex"/>), F5 contract-year factor, signing salary (F1 x F5 x R(0.1)), F4 value, the
-    /// salary satisfaction of the mood formula, F6 renegotiation trigger and the F7 fire-sale price. All numbers from config.
+    /// The economy formulas (design/gdd/economy.md rev 4): F1 market salary with honor (F2, per player via <see cref="HonorOf"/>)
+    /// and the wage index (F3, <see cref="WageIndex"/>), F5 contract-year factor, signing salary (F1 x F5 x R(0.1), x minor_salary
+    /// below <see cref="AdultAge"/>), F4 value with honor and age discount, the salary satisfaction of the mood formula, the
+    /// "wants a transfer" test (F6 rev 4: no in-contract renegotiation) and the F7 fire-sale price. All numbers from config.
     /// </summary>
     public sealed class EconomyRules
     {
         /// <summary>Current wage index WI (F3; starts at economy.wage_index, updated once a year by the transfer window).</summary>
         public double WageIndex { get; set; }
+
+        /// <summary>Players signed younger than this get salary x minor_salary (talent.adult_age; 0 = never).</summary>
+        public int AdultAge { get; set; }
 
         /// <summary>Honor of a player (F2; the league keeps it per player). Null = 0 for everybody.</summary>
         public Func<Player, float> HonorOf { get; set; }
@@ -87,7 +91,7 @@ namespace EsportsManager.Leagues
         /// </summary>
         public SalaryBreakdown Breakdown(Player p, int years, float r, bool renewal = false)
         {
-            double b = BaseSalary(p, renewal) * r;
+            double b = BaseSalary(p, renewal) * r * MinorFactor(p);
             double wi = WageIndex;
             float h = Honor(p);
             double market = b * wi * Bonus(p, h);
@@ -110,7 +114,9 @@ namespace EsportsManager.Leagues
         /// </summary>
         public float Satisfaction(Player p)
         {
-            return SatisfactionFor(p.Salary, MarketSalary(p));
+            float s = SatisfactionFor(p.Salary, MarketSalary(p));
+            // a minor's half salary is the rule, not the manager's choice: it never lowers the player's mood
+            return p.Age < AdultAge ? Math.Max(0f, s) : s;
         }
 
         /// <summary>The satisfaction formula for a salary and a market salary (see <see cref="Satisfaction"/>).</summary>
@@ -122,8 +128,11 @@ namespace EsportsManager.Leagues
             return (float)Math.Max(_e.satisfactionMin, Math.Min(_e.satisfactionMax, dz));
         }
 
-        /// <summary>F6: contract left >= 1 and market >= r_ratio x salary.</summary>
-        public bool WantsRenegotiation(Player p) => p.ContractYearsLeft >= 1 && MarketSalary(p) >= _e.renegRatio * p.Salary;
+        /// <summary>F6 rev 4 "想转会": market >= r_ratio x salary and mood &lt; wants_transfer_mood (no renegotiation request any more).</summary>
+        public bool WantsTransfer(Player p) => MarketSalary(p) >= _e.renegRatio * p.Salary && p.Mood < _e.wantsTransferMood;
+
+        /// <summary>minor_salary for players younger than <see cref="AdultAge"/>, else 1.</summary>
+        public float MinorFactor(Player p) => p.Age < AdultAge ? _e.minorSalary : 1f;
 
         /// <summary>F3: clamp(WI x (1 + kappa x (R / R_ref - 1)), WI_min, WI_max).</summary>
         public double NextWageIndex(double wi, double r)
@@ -149,17 +158,33 @@ namespace EsportsManager.Leagues
         public int SigningSalary(Player p, int years, IRandomSource rng, float factor = 1f, bool renewal = false)
         {
             float r = DrawSalaryRandom(rng);
-            double v = MarketSalary(p, null, renewal) * YearFactor(p.Age, years) * r * factor;
+            double v = MarketSalary(p, null, renewal) * YearFactor(p.Age, years) * r * factor * MinorFactor(p);
             return (int)Math.Round(Math.Max(0.0, Math.Min(int.MaxValue, v)));
         }
 
-        /// <summary>F4 value = V_base x WS(R_main, PotEst, Youth)/100 x (1 + v_s x n_spec), Youth = clamp((32 - age) x 8, 0, 100).</summary>
+        /// <summary>Scouted rookie (talent.md 全国选拔): scout_salary x WI x R(salary_random) x minor_salary below the adult age; his rating does not matter.</summary>
+        public int RookieSalary(Player p, float baseSalary, IRandomSource rng)
+            => (int)Math.Round(baseSalary * WageIndex * DrawSalaryRandom(rng) * MinorFactor(p));
+
+        /// <summary>
+        /// F4 value = V_base x (WS(R_main, PotEst, Youth)/100)^value_exponent x (1 + v_s x n_spec + v_h x Honor/100) x age_disc(age),
+        /// Youth = clamp((32 - age) x 8, 0, 100). The exponent makes the value convex: a weak rookie is worth little, a star a lot.
+        /// </summary>
         public double Value(Player p)
         {
             double youth = Math.Max(0.0, Math.Min(100.0, (_e.valueYouthAge - p.Age) * (double)_e.valueYouthPerYear));
             double ws = (p.GetLaneScore(p.MainLane) * _e.valueWeightRating + PotentialEstimate(p) * _e.valueWeightPotential + youth * _e.valueWeightYouth)
                 / (_e.valueWeightRating + _e.valueWeightPotential + _e.valueWeightYouth);
-            return _e.valueBase * ws / 100.0 * (1.0 + _e.valueSpecialty * p.Specialties.Count);
+            double exp = _e.valueExponent > 0f ? _e.valueExponent : 1.0;
+            return _e.valueBase * Math.Pow(ws / 100.0, exp) * (1.0 + _e.valueSpecialty * p.Specialties.Count + _e.valueHonor * Honor(p) / 100.0) * AgeDiscount(p.Age);
+        }
+
+        /// <summary>F4 age discount: 1 below value_age_from, then value_age_discount[age - from] (the last entry for older ages).</summary>
+        public double AgeDiscount(int age)
+        {
+            if (age < _e.valueAgeFrom) return 1.0;
+            var d = _e.valueAgeDiscount;
+            return d[Math.Min(d.Length - 1, age - _e.valueAgeFrom)];
         }
 
         /// <summary>F7: the league pays value x fire_sale for a player sold in self-rescue (whole yuan).</summary>

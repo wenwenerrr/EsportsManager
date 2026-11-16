@@ -95,6 +95,8 @@ namespace EsportsManager.UI
                 case NewsKind.Loan: body = string.Format(UiStrings.NewsLoanFormat, n.ClubName, UiKit.N0(n.Amount)); break;
                 case NewsKind.Specialty: body = string.Format(UiStrings.NewsSpecialtyFormat, n.ClubName, n.PlayerName, s.SpecialtyName(n.Key)); break;
                 case NewsKind.Poach: body = string.Format(UiStrings.NewsPoachFormat, n.ClubName, n.OtherClubName, n.PlayerName, UiKit.N0(n.Amount)); break;
+                case NewsKind.FreeMarketSale: body = string.Format(UiStrings.NewsFreeMarketFormat, n.ClubName, n.OtherClubName, n.PlayerName, UiKit.N0(n.Amount)); break;
+                case NewsKind.Retirement: body = string.Format(UiStrings.NewsRetirementFormat, n.ClubName, n.PlayerName); break;
                 case NewsKind.AuctionBuy:
                     body = n.OtherClubId >= 0 ? string.Format(UiStrings.NewsAuctionListedFormat, n.ClubName, n.OtherClubName, n.PlayerName, UiKit.N0(n.Amount))
                         : string.Format(UiStrings.NewsAuctionLeagueFormat, n.ClubName, n.PlayerName, UiKit.N0(n.Amount));

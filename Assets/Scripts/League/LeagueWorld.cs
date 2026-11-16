@@ -37,6 +37,10 @@ namespace EsportsManager.Leagues
         Retain = 9,
         /// <summary>A listed player nobody bought, sold to the league at the fire-sale price (club = seller, amount = price).</summary>
         UnsoldSale = 10,
+        /// <summary>A free-market sale at the value (transfer F5; club = buyer, other = seller, amount = price).</summary>
+        FreeMarketSale = 11,
+        /// <summary>A signed player retired (club = his club).</summary>
+        Retirement = 12,
     }
 
     /// <summary>Kinds of notices for the player club (shown as a pop-up on the next settlement / main screen).</summary>
@@ -226,7 +230,7 @@ namespace EsportsManager.Leagues
             var sim = new MatchSimulator(match, team, players);
             Growth = new GrowthSystem(players, new GrowthPhaseMap(sim.Layout));
             Talent = new TalentSystem(players, league.talent, Growth);
-            Economy = new EconomyRules(players, league.economy);
+            Economy = new EconomyRules(players, league.economy) { AdultAge = league.talent.adultAge };
             Economy.HonorOf = p => _market.TryGetValue(p.Id, out var m) ? m.Honor : 0f;
             Ai = new LeagueAi(this);
 
@@ -260,7 +264,7 @@ namespace EsportsManager.Leagues
                 var teamRng = Keys.Rekeyable("pop", i);
                 var evRng = Keys.Rekeyable("ev", i);
                 var noise = Keys.Rekeyable("noise", i);
-                var t = new Team(TeamConfig, Players, teamRng, 0, names[i]);
+                var t = new Team(TeamConfig, Players, teamRng, 0, names[i]) { MinStarterAge = Config.talent.adultAge };
                 var ev = EventConfig != null ? new EventEngine(EventConfig, Players, evRng) : null;
                 var runner = new SegmentRunner(SegmentConfig, Players, t, segRng, ev, Growth, noise) { SalarySatisfactionSource = Economy.Satisfaction };
                 var c = new Club(i, t, runner, ev, segRng, teamRng, evRng, noise) { Style = deck[i] };
@@ -581,7 +585,8 @@ namespace EsportsManager.Leagues
                 if (c.Id != PlayerClubId) PayIn(c, ev.Prize[c.Id]);
                 c.Ledger.Income += ev.Prize[c.Id]; c.Ledger.Prizes += ev.Prize[c.Id];
                 float honor = Economy.HonorForPlace(ev.Placing[c.Id], ev.Type == EventType.Finals);
-                foreach (var p in c.Team.Roster) { var m = Market(p); m.HonorThisYear = Math.Max(m.HonorThisYear, honor); }
+                // honor goes to the players in the lineup (the bench did not play the event)
+                foreach (var p in c.Team.Roster) { if (c.Team.LaneOf(p) == null) continue; var m = Market(p); m.HonorThisYear = Math.Max(m.HonorThisYear, honor); }
             }
             int champ = ev.FinalOrder[0];
             AddNews(new NewsItem { Kind = NewsKind.Champion, ClubId = champ, Key = ev.Def.nameKey, Segment = Season.SegmentsDoneInYear });
@@ -742,11 +747,18 @@ namespace EsportsManager.Leagues
             int lane = 0;
             foreach (var q in c.Team.Roster) if (q.MainLane == p.MainLane) lane++;
             if (lane <= 1) return false;
+            SellToLeague(c, p);
+            return true;
+        }
+
+        /// <summary>Sells a rostered player to the league at the fire-sale price (into the free pool) without guards; returns the price.</summary>
+        public long SellToLeague(Club c, Player p)
+        {
             long price = Economy.FireSalePrice(p);
             PayIn(c, price);
             Release(c, p);
             AddNews(new NewsItem { Kind = NewsKind.UnsoldSale, ClubId = c.Id, PlayerName = p.Name, Amount = price });
-            return true;
+            return price;
         }
 
         // ------------------------------------------------------------ media invitations (economy.md 媒体邀约)
@@ -799,6 +811,42 @@ namespace EsportsManager.Leagues
             }
             c.Team.Funds += income;
             sum.MediaIncome = (int)income;
+        }
+
+        /// <summary>
+        /// Renames a player (talent.md 改名): 1-12 characters, not the name of another player in the league (rosters and free pool).
+        /// The name stays with the player after any move. False when refused.
+        /// </summary>
+        public bool RenamePlayer(Player p, string name)
+        {
+            if (p == null || string.IsNullOrWhiteSpace(name)) return false;
+            name = name.Trim();
+            if (name.Length > 12) return false;
+            foreach (var c in Clubs) foreach (var q in c.Team.Roster) if (q != p && q.Name == name) return false;
+            foreach (var q in FreeAgents) if (q != p && q.Name == name) return false;
+            p.Rename(name);
+            Talent.ReserveName(name);
+            return true;
+        }
+
+        /// <summary>
+        /// A full roster with a lane lacking an adult main-lane player (league.md Edge Cases): releases the least valuable player who is
+        /// not needed for another lane (minors first). False when nobody can go.
+        /// </summary>
+        internal bool ReleaseForRoom(Club c)
+        {
+            Player pick = null;
+            foreach (var p in c.Team.Roster)
+            {
+                bool other = false;
+                foreach (var q in c.Team.Roster) if (q != p && q.MainLane == p.MainLane && c.Team.CanStart(q)) other = true;
+                if (c.Team.CanStart(p) && !other) continue; // the only adult of his lane
+                if (pick == null || c.Team.CanStart(pick) && !c.Team.CanStart(p)
+                    || c.Team.CanStart(pick) == c.Team.CanStart(p) && Economy.Value(p) < Economy.Value(pick)) pick = p;
+            }
+            if (pick == null) return false;
+            Release(c, pick);
+            return true;
         }
 
         /// <summary>Moves a rostered player to the free pool (contract 0, honor 0 and no transfer wish: economy F2).</summary>
@@ -863,7 +911,9 @@ namespace EsportsManager.Leagues
             }
             int y = Year;
             Func<Player, bool> open = p => Market(p).LockedYear != y;
-            var best = BestFree(missing, open) ?? BestFree(null, open) ?? BestFree(null);
+            Func<Player, bool> adult = p => open(p) && c.Team.CanStart(p);
+            // a missing lane needs an adult main-lane player: a minor would not fill it (generate one when the pool has none)
+            var best = missing.Count > 0 ? BestFree(missing, adult) : BestFree(null, adult) ?? BestFree(null, open) ?? BestFree(null);
             if (best == null)
             {
                 string lane = missing.Count > 0 ? missing[0] : Players.lanes[0].id;
@@ -875,8 +925,8 @@ namespace EsportsManager.Leagues
         }
 
         /// <summary>
-        /// National scouting (talent.md 全国选拔; called by the transfer window in Story 005): pays scout_cost, generates one player
-        /// aged 17-20 for <paramref name="lane"/> with the F2 talent chance (need vs the league median of every club's best
+        /// National scouting (talent.md 全国选拔 rev 4; once per lane and window, checked by the transfer window): pays scout_cost,
+        /// generates one player aged scout_age_min-max (16-19, salary scout_salary whatever his rating) for <paramref name="lane"/> with the F2 talent chance (need vs the league median of every club's best
         /// main-lane player), signs him for scout_contract years. Key ("scout", year, club). Throws for an unknown lane.
         /// </summary>
         public Player Scout(Club c, string lane)
@@ -884,12 +934,12 @@ namespace EsportsManager.Leagues
             if (Players.FindLane(lane) == null) throw new ArgumentException("Unknown lane: " + lane, nameof(lane));
             var t = Config.talent;
             float chance = ScoutChance(c, lane);
-            var rng = Keys.Stream("scout", Year, c.Id);
+            var rng = Keys.Stream("scout", Year, c.Id, Array.IndexOf(Players.lanes, Players.FindLane(lane)));
             var p = Talent.Generate(rng, lane, t.scoutAgeMin, t.scoutAgeMax, Talent.SupplyMean(LeaguePopularity()), chance);
             c.Team.Funds -= (long)Math.Round(t.scoutCost);
             Market(p).JoinedYear = Year;
             p.ContractYearsLeft = t.scoutContract;
-            p.Salary = Economy.SigningSalary(p, t.scoutContract, Keys.Stream("sal", Year, p.Id));
+            p.Salary = Economy.RookieSalary(p, t.scoutSalary, Keys.Stream("sal", Year, p.Id));
             c.Team.AddPlayer(p);
             Invalidate();
             return p;
@@ -906,11 +956,14 @@ namespace EsportsManager.Leagues
             return Talent.ScoutTalentChance(n, Best(c), LeagueAi.Median(vals));
         }
 
-        /// <summary>Lanes without a main-lane player on the roster (config order).</summary>
-        public List<string> MissingLanes(Club c)
+        /// <summary>Lanes without an adult (talent.adult_age) main-lane player on the roster (config order).</summary>
+        public List<string> MissingLanes(Club c) => MissingLanes(c, null);
+
+        /// <summary>Lanes without an adult main-lane player among the roster minus <paramref name="leaving"/> (listed players count as gone).</summary>
+        public List<string> MissingLanes(Club c, ICollection<Player> leaving)
         {
             var have = new HashSet<string>();
-            foreach (var p in c.Team.Roster) have.Add(p.MainLane);
+            foreach (var p in c.Team.Roster) if (c.Team.CanStart(p) && (leaving == null || !leaving.Contains(p))) have.Add(p.MainLane);
             var list = new List<string>();
             foreach (var l in Players.lanes) if (!have.Contains(l.id)) list.Add(l.id);
             return list;

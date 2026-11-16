@@ -57,7 +57,7 @@ namespace EsportsManager.Tests.Segments
             },
             mood = new MoodConfig
             {
-                result = 8f, play = 4f, salary = 10f, chemistry = 5f, stress = 6f, regression = 0.05f, neutral = 50f,
+                result = 8f, play = 4f, benchIdle = 2f, benchFloor = 2f, salary = 10f, chemistry = 5f, stress = 6f, regression = 0.05f, neutral = 50f,
                 highStressThreshold = 70f, randomRange = 0.15f,
             },
             stress = new StressConfig

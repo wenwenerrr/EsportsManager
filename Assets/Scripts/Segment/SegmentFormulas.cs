@@ -10,6 +10,8 @@ namespace EsportsManager.Segments
         public int Result;
         /// <summary>True for a starter (+1 "play" term), false for the bench (-1).</summary>
         public bool IsStarter;
+        /// <summary>A bench player with a training or stream point this segment: no bench penalty.</summary>
+        public bool BenchBusy;
         /// <summary>(salary - expected) / expected, already bounded by the caller.</summary>
         public float SalarySatisfaction;
         /// <summary>Mean H with the other starters, in [-1, 1].</summary>
@@ -113,7 +115,7 @@ namespace EsportsManager.Segments
             var s = cfg.stress;
             float raw = s.training * t.TrainingIntensity + MatchStressRaw(cfg, t.Matches, t.Losses) + s.business * t.Business
                 - s.rest * t.Rest - s.stream * t.Streams + t.Extra;
-            return raw * p.GetTraitMultiplier(PlayerEffectKeys.StressGain) * randomFactor - s.recovery;
+            return raw * p.StressGainMultiplier * randomFactor - s.recovery;
         }
 
         /// <summary>The match part of the 4.7 bracket: s_match x series played + s_loss x series lost.</summary>
@@ -124,7 +126,7 @@ namespace EsportsManager.Segments
         /// multiplier x R; no s_recover (that is a per-segment term). Same code path as <see cref="StressDelta"/>.
         /// </summary>
         public static float MatchStressDelta(SegmentConfig cfg, Player p, int matches, int losses, float randomFactor)
-            => MatchStressRaw(cfg, matches, losses) * p.GetTraitMultiplier(PlayerEffectKeys.StressGain) * randomFactor;
+            => MatchStressRaw(cfg, matches, losses) * p.StressGainMultiplier * randomFactor;
 
         /// <summary>
         /// Mood from an event (numbers.md 4.18 / 4.6): ONLY the win/loss term of the 4.6 bracket (result = sign of series won -
@@ -146,7 +148,8 @@ namespace EsportsManager.Segments
         /// x personality x R + gamma x (neutral - mood). High stress = the player's CURRENT stress above the threshold.
         /// Personality (decision, numbers.md 3.2): win_mood_gain scales a winning result term, loss_mood_drop a losing one,
         /// bench_mood_drop the bench term, salary_satisfaction_weight the salary term; negative_mood_change scales every
-        /// NEGATIVE term; mood_change_magnitude scales the whole bracket (not the regression part).
+        /// NEGATIVE term; mood_change_magnitude scales the whole bracket (not the regression part). For the bench, the bench and
+        /// salary terms together are floored at -bench_floor.
         /// </summary>
         public static float MoodDelta(SegmentConfig cfg, Player p, in MoodInputs t, float randomFactor)
         {
@@ -155,10 +158,17 @@ namespace EsportsManager.Segments
 
             float result = ResultTerm(cfg, p, t.Result);
 
-            float play = t.IsStarter ? m.play : -m.play * p.GetTraitMultiplier(PlayerEffectKeys.BenchMoodDrop) * neg;
+            float play = t.IsStarter ? m.play : t.BenchBusy ? 0f : -m.benchIdle * p.GetTraitMultiplier(PlayerEffectKeys.BenchMoodDrop) * neg;
 
             float salary = m.salary * t.SalarySatisfaction * p.GetTraitMultiplier(PlayerEffectKeys.SalarySatisfactionWeight);
             if (salary < 0f) salary *= neg;
+            // the bench only loses mood for what the manager controls: bench + salary together never drop more than bench_floor
+            // (scaled by the same personality multipliers as the bench term, so selfish / pessimistic players still drop more)
+            if (!t.IsStarter && m.benchFloor > 0f)
+            {
+                float floor = -m.benchFloor * p.GetTraitMultiplier(PlayerEffectKeys.BenchMoodDrop) * neg;
+                if (play + salary < floor) { play = floor; salary = 0f; }
+            }
 
             float chem = m.chemistry * t.Compatibility;
             if (chem < 0f) chem *= neg;

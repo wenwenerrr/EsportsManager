@@ -8,10 +8,11 @@ using UnityEngine.UIElements;
 namespace EsportsManager.UI
 {
     /// <summary>
-    /// The transfer window screen (design/gdd/transfer.md UI Requirements, economy.md UI): title with funds and the funds runway,
-    /// the step progress (更替 → 重谈 → 续约 → 挖角 → 三选一 → 拍卖 → 补签), a body for the decision the window waits for
-    /// (renegotiation / renewal with the salary breakdown, poach targets, three-choice with the lot preview, the bidding panel,
-    /// the re-sign list with empty lanes marked) and the poach pop-up as an overlay. Reads <see cref="TransferWindow"/> only.
+    /// The transfer window screen (design/gdd/transfer.md rev 4 UI Requirements, economy.md UI): title with funds and the funds
+    /// runway, the step progress (退役 → 更替 → 续约 → 挖角 → 转会桌 → 拍卖 → 完成), a body for the decision the window waits for
+    /// (retirement requests, renewals with the salary breakdown, the transfer hub with the five lane slots, the roster and the
+    /// four channels, the bidding panel, the auction results) and the poach pop-up as an overlay. A list-based hub for now; the
+    /// card-table look is its own story. Reads <see cref="TransferWindow"/> only.
     /// </summary>
     public static class TransferScreen
     {
@@ -35,13 +36,11 @@ namespace EsportsManager.UI
             bool canNext = false;
             switch (win.Waiting)
             {
-                case TransferWait.Renegotiation: Renegotiation(ui, win, body); canNext = true; break;
+                case TransferWait.Retirement: Retirement(ui, win, body); canNext = true; break;
                 case TransferWait.Renewal: Renewal(ui, win, body); canNext = true; break;
-                case TransferWait.PoachTargets: PoachTargets(ui, win, body); break;
-                case TransferWait.PoachResponse: PoachTargets(ui, win, body); break;
-                case TransferWait.ThreeChoice: ThreeChoice(ui, win, body); break;
+                case TransferWait.PoachResponse: body.Add(UiKit.Lbl(UiStrings.XferWatching, 14, UiKit.TextDim)); break;
+                case TransferWait.Hub: Hub(ui, win, body); break;
                 case TransferWait.AuctionBid: Auction(ui, win, body); break;
-                case TransferWait.Resign: Resign(ui, win, body); break;
                 case TransferWait.AuctionReview: AuctionReview(ui, win, body); canNext = true; break;
                 default: body.Add(UiKit.Lbl(UiStrings.XferWatching, 14, UiKit.TextDim)); break;
             }
@@ -104,7 +103,8 @@ namespace EsportsManager.UI
             var bar = UiKit.Block(UiKit.Panel, 6);
             bar.style.flexDirection = FlexDirection.Row; bar.style.alignItems = Align.Center; bar.style.flexShrink = 0;
             bar.style.height = 48; bar.style.marginTop = 6; UiKit.Pad(bar, 8);
-            string info = string.Format(UiStrings.XferRolloverFormat, win.Retired.Count, win.NewPlayers.Count,
+            // the rollover line only exists once the rollover ran (the retirement step comes before it)
+            string info = win.Step <= TransferStep.Rollover ? "" : string.Format(UiStrings.XferRolloverFormat, win.Retired.Count, win.NewPlayers.Count,
                 win.WageIndexBefore.ToString("F3"), win.WageIndexAfter.ToString("F3"));
             var msg = UiKit.Ellipsis(UiKit.Lbl(ui.MessageIsError ? ui.Message : info, 13, ui.MessageIsError ? UiKit.Bad : UiKit.TextDim));
             msg.style.flexGrow = 1;
@@ -167,31 +167,31 @@ namespace EsportsManager.UI
             return l;
         }
 
-        // ------------------------------------------------------------ 2 renegotiation
+        // ------------------------------------------------------------ 1 retirement requests
 
-        private static void Renegotiation(GameUi ui, TransferWindow win, VisualElement body)
+        private static void Retirement(GameUi ui, TransferWindow win, VisualElement body)
         {
             var s = ui.Session;
-            var box = Section(body, UiStrings.RenegTitle, UiStrings.RenegHint);
-            box.name = "reneg-list";
-            foreach (var r in win.Renegotiations)
+            var box = Section(body, UiStrings.RetireTitle, UiStrings.RetireHint);
+            box.name = "retire-list";
+            foreach (var r in win.Retirements)
             {
                 if (r.ClubId != s.PlayerClub.Id) continue;
                 var p = r.Player;
-                var top = Line(30);
+                var top = Line(34);
                 top.Add(Name(Who(s, p), 230));
-                top.Add(Dim(string.Format(UiStrings.RenegLineFormat, UiKit.Yuan(r.Current), UiKit.Yuan(r.Market), p.ContractYearsLeft), 13));
-                if (r.Agreed == null)
+                top.Add(Dim(string.Format(UiStrings.RetireLineFormat, UiKit.Int(p.GetLaneScore(p.MainLane)), UiKit.Yuan(r.Value), p.ContractYearsLeft), 12));
+                if (r.Forced) top.Add(UiKit.Lbl(UiStrings.RetireForced, 13, UiKit.Warn, true));
+                else if (r.Answer == null)
                 {
-                    top.Add(UiKit.Btn(UiStrings.Agree, () => ui.AnswerRenegotiation(p.Id, true), UiKit.Good));
-                    top.Add(UiKit.Btn(UiStrings.Refuse, () => ui.AnswerRenegotiation(p.Id, false), UiKit.Bad));
+                    long id = p.Id;
+                    top.Add(UiKit.Btn(UiStrings.RetireAgree, () => ui.AnswerRetirement(id, RetireAnswer.Agree), UiKit.PanelLight, true, 12));
+                    top.Add(UiKit.Btn(UiStrings.RetireRetain, () => ui.AnswerRetirement(id, RetireAnswer.Retain), UiKit.Accent, true, 12));
+                    top.Add(UiKit.Btn(UiStrings.RetireSell, () => ui.AnswerRetirement(id, RetireAnswer.Sell), UiKit.Warn, true, 12));
                 }
-                else top.Add(UiKit.Lbl(r.Agreed.Value ? UiStrings.Agreed : UiStrings.Refused, 13, r.Agreed.Value ? UiKit.Good : UiKit.Warn, true));
+                else top.Add(UiKit.Lbl(r.Answer == RetireAnswer.Agree ? UiStrings.RetireAgreed : r.Answer == RetireAnswer.Retain ? UiStrings.RetireRetained : UiStrings.RetireSold, 13,
+                    r.Answer == RetireAnswer.Retain ? UiKit.Good : UiKit.Warn, true));
                 box.Add(top);
-                var b = Line(22);
-                var bl = Dim(BreakdownText(r.Breakdown), 12); bl.name = "salary-breakdown";
-                b.Add(bl);
-                box.Add(b);
             }
         }
 
@@ -232,48 +232,7 @@ namespace EsportsManager.UI
             }
         }
 
-        // ------------------------------------------------------------ 4 poaching
-
-        private static void PoachTargets(GameUi ui, TransferWindow win, VisualElement body)
-        {
-            var s = ui.Session;
-            int max = s.World.Config.transfer.poachOffersPerClub;
-            var box = Section(body, UiStrings.PoachTitle, string.Format(UiStrings.PoachHintFormat, max, win.PlayerPoachQueue.Count));
-            box.name = "poach-list";
-            bool open = win.Waiting == TransferWait.PoachTargets;
-            foreach (long id in win.PlayerPoachQueue)
-            {
-                Player p = null; Club owner = null;
-                foreach (var c in s.World.Clubs) { var q = c.Find(id); if (q != null) { p = q; owner = c; } }
-                if (p == null) continue;
-                var row = Line(30);
-                row.Add(Name(Who(s, p), 230));
-                row.Add(Dim(owner.Name + UiStrings.PartSeparator + string.Format(UiStrings.PoachFeeFormat, UiKit.Yuan(win.PoachFee(s.PlayerClub, p))), 13));
-                if (open) row.Add(UiKit.Btn(UiStrings.PoachUnqueue, () => ui.UnqueuePoach(id), UiKit.Warn));
-                box.Add(row);
-            }
-            var list = open ? win.PlayerPoachTargets() : new List<PoachOffer>();
-            bool full = s.Team.Roster.Count >= s.World.Config.ai.maxRoster;
-            if (open && list.Count == 0) box.Add(Dim(full ? UiStrings.PoachRosterFull : UiStrings.PoachNone, 13));
-            int n = 0;
-            foreach (var o in list)
-            {
-                if (n++ >= 14) break;
-                var p = o.Player;
-                var row = Line(30);
-                row.Add(Name(Who(s, p), 230));
-                row.Add(Dim(string.Format(UiStrings.PoachLineFormat, s.World.Clubs[o.SellerId].Name, UiKit.Int(p.GetLaneScore(p.MainLane)),
-                    UiKit.Int(s.World.Economy.Honor(p)), UiKit.Yuan(o.Fee), UiKit.Yuan(o.NewSalary)), 12));
-                row.Add(UiKit.Btn(UiStrings.PoachQueue, () => ui.QueuePoach(p.Id), UiKit.Accent, win.PlayerPoachQueue.Count < max));
-                box.Add(row);
-            }
-            if (open)
-            {
-                var go = UiKit.Btn(UiStrings.PoachStart, ui.TransferNext, UiKit.Good, true, 14);
-                go.name = "poach-go"; go.style.height = 32; go.style.marginTop = 6; go.style.alignSelf = Align.FlexStart;
-                box.Add(go);
-            }
-        }
+        // ------------------------------------------------------------ 4 incoming poach offer
 
         private static VisualElement PoachPopup(GameUi ui, PoachOffer o)
         {
@@ -309,7 +268,7 @@ namespace EsportsManager.UI
             return overlay;
         }
 
-        // ------------------------------------------------------------ 5 three-choice
+        // ------------------------------------------------------------ 5 hub
 
         private static string LotKindText(GameSession s, AuctionLot l)
         {
@@ -325,69 +284,200 @@ namespace EsportsManager.UI
                 UiKit.Yuan((long)s.World.Economy.Value(p)), UiKit.Yuan(l.StartPrice));
         }
 
-        private static void ThreeChoice(GameUi ui, TransferWindow win, VisualElement body)
+        private static VisualElement TextBox(GameUi ui, long key, string initial, float width)
+        {
+            var field = new TextField { value = ui.FieldText.TryGetValue(key, out var t) ? t : initial };
+            field.style.width = width; field.style.height = 24; field.style.fontSize = 12; field.style.marginRight = 4;
+            field.Query<VisualElement>().ForEach(e =>
+            {
+                if (e == field) return;
+                e.style.backgroundColor = UiKit.PanelLight; e.style.color = UiKit.Text; e.style.unityTextAlign = TextAnchor.MiddleLeft;
+                e.style.borderTopWidth = e.style.borderBottomWidth = e.style.borderLeftWidth = e.style.borderRightWidth = 0;
+            });
+            field.RegisterValueChangedCallback(e => ui.FieldText[key] = e.newValue);
+            return field;
+        }
+
+        /// <summary>The transfer hub (转会桌): lanes + roster on the left, the four channels on the right, "完成转会" at the bottom.</summary>
+        private static void Hub(GameUi ui, TransferWindow win, VisualElement body)
         {
             var s = ui.Session;
             var me = s.PlayerClub;
-            var top = Section(body, UiStrings.XferChoiceTitle, null);
-            top.name = "three-choice";
-            var cols = UiKit.Row();
-            cols.style.alignItems = Align.FlexStart; cols.style.marginTop = 8;
-            top.Add(cols);
-            VisualElement Col(string title, string hint, string name)
-            {
-                var c = UiKit.Block(UiKit.PanelLight, 6);
-                c.name = name;
-                c.style.flexGrow = 1; c.style.flexBasis = 0; c.style.minWidth = 0; c.style.marginRight = 6; UiKit.Pad(c, 8);
-                c.Add(UiKit.Ellipsis(UiKit.Lbl(title, 16, UiKit.Text, true)));
-                var h = UiKit.Lbl(hint, 12, UiKit.TextDim); h.style.whiteSpace = WhiteSpace.Normal; h.style.marginBottom = 4; c.Add(h);
-                cols.Add(c);
-                return c;
-            }
-            // auction + lot preview
-            var a = Col(UiStrings.ChoiceAuction, UiStrings.ChoiceAuctionHint, "choice-auction");
-            a.Add(UiKit.Lbl(UiStrings.LotsPreview, 12, UiKit.Accent, true));
-            foreach (var l in win.Lots)
-            {
-                var nm = UiKit.Ellipsis(UiKit.Lbl(l.Player.Name, 13, UiKit.Text, true)); nm.style.marginTop = 4; a.Add(nm);
-                var ln = UiKit.Lbl(LotLine(s, l), 11, UiKit.TextDim); ln.style.whiteSpace = WhiteSpace.Normal; a.Add(ln);
-            }
-            var ab = UiKit.Btn(UiStrings.ChoiceAuction, ui.ChooseAuction, UiKit.Good, true, 14); ab.style.marginTop = 6; ab.style.height = 30; ab.name = "choose-auction";
-            a.Add(ab);
-            // scouting per lane
-            var sc = Col(UiStrings.ChoiceScout, string.Format(UiStrings.ChoiceScoutHintFormat, UiKit.Yuan((long)s.World.Config.talent.scoutCost)), "choice-scout");
+            var cfg = s.World.Config;
+            var row = UiKit.Row();
+            row.name = "transfer-hub";
+            row.style.alignItems = Align.FlexStart;
+            body.Add(row);
+            // ---- left: lanes and roster
+            var left = UiKit.Block(UiKit.Panel, 6);
+            left.name = "hub-roster";
+            left.style.width = 600; left.style.flexShrink = 0; left.style.marginRight = 6; UiKit.Pad(left, 10);
+            var missing = win.PlayerMissingLanes();
+            left.Add(UiKit.Lbl(string.Format(UiStrings.HubRosterFormat, win.EffectiveRoster(me), cfg.ai.maxRoster), 16, UiKit.Accent, true));
+            var lanes = UiKit.Row(30);
+            lanes.name = "hub-lanes";
             foreach (var lane in s.World.Players.lanes)
             {
-                var r = UiKit.Row(28);
-                bool need = s.World.ScoutChance(me, lane.id) > s.World.Config.talent.scoutT0;
-                var nl = UiKit.Ellipsis(UiKit.Lbl(lane.displayName, 14, UiKit.Text, true)); nl.style.width = 60; r.Add(nl);
-                r.Add(Dim(need ? UiStrings.ScoutNeedHigh : UiStrings.ScoutNeedLow, 12));
-                string id = lane.id;
-                r.Add(UiKit.Btn(UiStrings.ChoiceScout, () => ui.ChooseScout(id), UiKit.Accent, win.PlayerCanScout, 12));
-                sc.Add(r);
+                var slot = UiKit.Block(missing.Contains(lane.id) ? UiKit.Bad : UiKit.PanelLight, 4);
+                slot.style.flexGrow = 1; slot.style.flexBasis = 0; slot.style.minWidth = 0; slot.style.height = 26; slot.style.marginRight = 4;
+                slot.style.justifyContent = Justify.Center; slot.style.alignItems = Align.Center;
+                var st = me.Team.GetStarter(lane.id);
+                var l = UiKit.Ellipsis(UiKit.Lbl(lane.displayName + " " + (missing.Contains(lane.id) ? UiStrings.HubLaneEmpty : st != null ? st.Name : UiStrings.EmptyLane), 12, UiKit.Text, true));
+                slot.Add(l);
+                lanes.Add(slot);
             }
-            // selling
-            var se = Col(UiStrings.ChoiceSell, UiStrings.ChoiceSellHint, "choice-sell");
+            left.Add(lanes);
             foreach (var p in me.Team.Roster)
             {
-                var r = UiKit.Row(26);
-                bool ok = win.CanList(me, p, 0);
-                bool sel = ui.SellSelection.Contains(p.Id);
-                var nl = UiKit.Ellipsis(UiKit.Lbl(p.Name + UiStrings.TraitSeparator + LaneName(s, p.MainLane), 13, ok ? UiKit.Text : UiKit.TextDim, sel));
-                nl.style.flexGrow = 1; r.Add(nl);
-                var t = UiKit.Btn(sel ? UiStrings.SellPicked : UiStrings.SellPick, () => ui.ToggleSell(p.Id), sel ? UiKit.Warn : UiKit.Panel, ok || sel, 12);
-                t.style.width = 52; r.Add(t);
-                se.Add(r);
+                var r = Line(30);
+                bool listed = win.IsListed(p);
+                bool joined = s.World.Market(p).JoinedYear == win.Year;
+                string tag = !me.Team.CanStart(p) ? UiStrings.HubMinorTag : listed ? UiStrings.HubListedTag : joined ? UiStrings.HubNewTag : "";
+                r.Add(Name(p.Name + UiStrings.TraitSeparator + LaneName(s, p.MainLane) + UiStrings.TraitSeparator + string.Format(UiStrings.AgeFormat, p.Age) + tag, 190));
+                r.Add(Dim(win.IsScouted(p) ? string.Format(UiStrings.HubPlayerHiddenFormat, UiKit.Yuan(p.Salary))
+                    : string.Format(UiStrings.HubPlayerFormat, UiKit.Int(p.GetLaneScore(p.MainLane)), UiKit.Yuan((long)s.World.Economy.Value(p)), UiKit.Yuan(p.Salary)), 11));
+                long id = p.Id;
+                if (listed)
+                {
+                    long reserve = 0;
+                    foreach (var l in win.PlayerListings()) if (l.Player == p) reserve = l.StartPrice;
+                    r.Add(TextBox(ui, id, reserve.ToString(), 80));
+                    r.Add(UiKit.Btn(UiStrings.HubSetReserve, () => ui.SetReserve(id), UiKit.Accent, !win.AuctionDone, 11));
+                    r.Add(UiKit.Btn(UiStrings.HubUnlist, () => ui.Unlist(id), UiKit.PanelLight, !win.AuctionDone, 11));
+                }
+                else if (!joined)
+                {
+                    r.Add(UiKit.Btn(UiStrings.HubList, () => ui.ListForAuction(id), UiKit.Warn, !win.AuctionDone, 11));
+                    r.Add(UiKit.Btn(UiStrings.HubFreeMarket, () => ui.SellOnFreeMarket(id), UiKit.Accent, true, 11));
+                    if (win.NoBuyerFound(p)) r.Add(UiKit.Btn(UiStrings.HubToLeague, () => ui.SellToLeague(id), UiKit.Bad, true, 11));
+                }
+                left.Add(r);
+                if (win.CanRename(p))
+                {
+                    var rn = UiKit.Row(26);
+                    rn.name = "rename-" + id;
+                    rn.style.paddingLeft = 12;
+                    rn.Add(TextBox(ui, -id, p.Name, 110));
+                    rn.Add(UiKit.Btn(UiStrings.Rename, () => ui.RenamePlayer(id), UiKit.PanelLight, true, 11));
+                    left.Add(rn);
+                }
             }
-            int nsel = ui.SellSelection.Count;
-            var sb = UiKit.Btn(string.Format(UiStrings.ChoiceSellConfirmFormat, nsel), ui.ConfirmSell, UiKit.Warn, nsel >= 1 && nsel <= s.World.Config.transfer.maxListed, 13);
-            sb.style.marginTop = 6; sb.style.height = 28; se.Add(sb);
-            var skip = UiKit.Btn(UiStrings.ChoiceSkip, ui.ChooseSkip, UiKit.PanelLight, true, 14);
-            skip.name = "choose-skip"; skip.style.height = 30; skip.style.alignSelf = Align.FlexStart; skip.style.marginTop = 6;
-            top.Add(skip);
+            bool ok = win.CanFinish() == TransferError.None;
+            var miss = new List<string>();
+            foreach (var l in missing) miss.Add(LaneName(s, l));
+            if (!ok)
+            {
+                var w = UiKit.Lbl(string.Format(UiStrings.HubBlockedFormat, win.EffectiveRoster(me), miss.Count == 0 ? UiStrings.ResignNoMissing : string.Join(UiStrings.ListSeparator, miss)), 12, UiKit.Bad);
+                w.name = "hub-missing"; w.style.whiteSpace = WhiteSpace.Normal; w.style.marginTop = 6; left.Add(w);
+            }
+            var fin = UiKit.Btn(UiStrings.HubFinish, ui.FinishWindow, UiKit.Good, ok, 15);
+            fin.name = "finish-window"; fin.style.height = 34; fin.style.marginTop = 8;
+            left.Add(fin);
+            row.Add(left);
+            // ---- right: channels
+            var right = UiKit.Block(UiKit.Panel, 6);
+            right.name = "hub-channels";
+            right.style.flexGrow = 1; right.style.flexBasis = 0; right.style.minWidth = 0; UiKit.Pad(right, 10);
+            var tabs = UiKit.Row(32);
+            void Tab(HubTab t, string label)
+            {
+                var b = UiKit.Btn(label, () => ui.SetHubTab(t), ui.HubTab == t ? UiKit.Accent : UiKit.PanelLight, true, 13);
+                b.name = "hub-tab-" + t.ToString().ToLowerInvariant(); b.style.height = 28; tabs.Add(b);
+            }
+            Tab(HubTab.Poach, UiStrings.HubTabPoach); Tab(HubTab.FreeMarket, UiStrings.HubTabFree); Tab(HubTab.Scout, UiStrings.HubTabScout); Tab(HubTab.Auction, UiStrings.HubTabAuction);
+            right.Add(tabs);
+            switch (ui.HubTab)
+            {
+                case HubTab.Poach: HubPoach(ui, win, right); break;
+                case HubTab.FreeMarket: HubFree(ui, win, right, missing); break;
+                case HubTab.Scout: HubScout(ui, win, right); break;
+                case HubTab.Auction: HubAuction(ui, win, right); break;
+            }
+            row.Add(right);
         }
 
-        // ------------------------------------------------------------ 6 auction
+        private static void HubPoach(GameUi ui, TransferWindow win, VisualElement box)
+        {
+            var s = ui.Session;
+            var h = UiKit.Lbl(UiStrings.HubPoachHint, 12, UiKit.TextDim); h.style.whiteSpace = WhiteSpace.Normal; box.Add(h);
+            var list = win.PlayerPoachTargets();
+            if (list.Count == 0) box.Add(Dim(UiStrings.PoachNone, 13));
+            int n = 0;
+            foreach (var o in list)
+            {
+                if (n++ >= 14) break;
+                var p = o.Player;
+                var r = Line(30);
+                r.Add(Name(Who(s, p), 170));
+                r.Add(Dim(string.Format(UiStrings.PoachLineFormat, s.World.Clubs[o.SellerId].Name, UiKit.Int(p.GetLaneScore(p.MainLane)),
+                    UiKit.Int(s.World.Economy.Honor(p)), UiKit.Yuan(o.Fee), UiKit.Yuan(o.NewSalary)), 11));
+                long id = p.Id;
+                r.Add(UiKit.Btn(UiStrings.PoachQueue, () => ui.Poach(id), UiKit.Accent, true, 12));
+                box.Add(r);
+            }
+        }
+
+        private static void HubFree(GameUi ui, TransferWindow win, VisualElement box, List<string> missing)
+        {
+            var s = ui.Session;
+            var h = UiKit.Lbl(UiStrings.HubFreeHint, 12, UiKit.TextDim); h.style.whiteSpace = WhiteSpace.Normal; box.Add(h);
+            var pool = win.SignablePool();
+            pool.Sort((x, y) =>
+            {
+                int a = missing.Contains(x.MainLane) ? 0 : 1, b = missing.Contains(y.MainLane) ? 0 : 1;
+                return a != b ? a.CompareTo(b) : y.GetLaneScore(y.MainLane).CompareTo(x.GetLaneScore(x.MainLane));
+            });
+            int n = 0;
+            foreach (var p in pool)
+            {
+                if (n++ >= 16) break;
+                bool need = missing.Contains(p.MainLane);
+                var r = Line(30);
+                if (need) { var tag = UiKit.Lbl(UiStrings.ResignMissingTag, 11, UiKit.Bad, true); tag.style.width = 48; tag.style.flexShrink = 0; r.Add(tag); }
+                var ask = win.ResignAsk(p);
+                r.Add(Dim(string.Format(UiStrings.ResignLineFormat, p.Name, LaneName(s, p.MainLane), p.Age, UiKit.Int(p.GetLaneScore(p.MainLane)), Pot(p), UiKit.Yuan(ask.Total)), 12));
+                long id = p.Id;
+                r.Add(UiKit.Btn(UiStrings.ResignSign, () => ui.SignFree(id), need ? UiKit.Warn : UiKit.Accent, true, 12));
+                box.Add(r);
+            }
+        }
+
+        private static void HubScout(GameUi ui, TransferWindow win, VisualElement box)
+        {
+            var s = ui.Session;
+            var me = s.PlayerClub;
+            var h = UiKit.Lbl(string.Format(UiStrings.ChoiceScoutHintFormat, UiKit.Yuan((long)s.World.Config.talent.scoutCost)), 12, UiKit.TextDim);
+            h.style.whiteSpace = WhiteSpace.Normal; box.Add(h);
+            var used = win.ScoutedLanes(me.Id);
+            foreach (var lane in s.World.Players.lanes)
+            {
+                var r = Line(30);
+                bool need = s.World.ScoutChance(me, lane.id) > s.World.Config.talent.scoutT0;
+                var nl = UiKit.Ellipsis(UiKit.Lbl(lane.displayName, 14, UiKit.Text, true)); nl.style.width = 60; r.Add(nl);
+                string got = "";
+                foreach (var sc in win.Scouted) if (sc.ClubId == me.Id && sc.Lane == lane.id) got = string.Format(UiStrings.HubScoutedFormat, sc.Player.Name, sc.Player.Age, Pot(sc.Player));
+                r.Add(Dim(got != "" ? got : need ? UiStrings.ScoutNeedHigh : UiStrings.ScoutNeedLow, 12));
+                string id = lane.id;
+                r.Add(UiKit.Btn(UiStrings.ChoiceScout, () => ui.Scout(id), UiKit.Accent, win.PlayerCanScout(id), 12));
+                box.Add(r);
+            }
+        }
+
+        private static void HubAuction(GameUi ui, TransferWindow win, VisualElement box)
+        {
+            var s = ui.Session;
+            var h = UiKit.Lbl(win.AuctionDone ? UiStrings.HubAuctionDone : UiStrings.HubAuctionHint, 12, UiKit.TextDim); h.style.whiteSpace = WhiteSpace.Normal; box.Add(h);
+            foreach (var l in win.Lots)
+            {
+                var nm = UiKit.Ellipsis(UiKit.Lbl(l.Player.Name, 13, UiKit.Text, true)); nm.style.marginTop = 4; box.Add(nm);
+                var ln = UiKit.Lbl(LotLine(s, l), 11, UiKit.TextDim); ln.style.whiteSpace = WhiteSpace.Normal; box.Add(ln);
+            }
+            var ab = UiKit.Btn(UiStrings.HubEnterAuction, ui.EnterAuction, UiKit.Good, !win.AuctionDone, 14);
+            ab.style.marginTop = 6; ab.style.height = 30; ab.name = "enter-auction";
+            box.Add(ab);
+        }
+
+        // ------------------------------------------------------------ 5a auction
 
         private static void Auction(GameUi ui, TransferWindow win, VisualElement body)
         {
@@ -455,68 +545,6 @@ namespace EsportsManager.UI
             b2.Add(auto);
             panel.Add(b2);
             row.Add(panel);
-        }
-
-        // ------------------------------------------------------------ 7 re-sign
-
-        private static void Resign(GameUi ui, TransferWindow win, VisualElement body)
-        {
-            var s = ui.Session;
-            var me = s.PlayerClub;
-            var missing = s.World.MissingLanes(me);
-            var miss = new List<string>();
-            foreach (var l in missing) miss.Add(LaneName(s, l));
-            var row = UiKit.Row();
-            row.style.alignItems = Align.FlexStart;
-            body.Add(row);
-            var box = UiKit.Block(UiKit.Panel, 6);
-            box.name = "resign-list";
-            box.style.flexGrow = 1; box.style.flexBasis = 0; box.style.minWidth = 0; box.style.marginRight = 6; UiKit.Pad(box, 10);
-            box.Add(UiKit.Ellipsis(UiKit.Lbl(UiStrings.ResignTitle, 17, UiKit.Accent, true)));
-            var hint = UiKit.Lbl(string.Format(UiStrings.ResignHintFormat, me.Team.Roster.Count, miss.Count == 0 ? UiStrings.ResignNoMissing : string.Join(UiStrings.ListSeparator, miss)), 13,
-                miss.Count > 0 ? UiKit.Bad : UiKit.TextDim, miss.Count > 0);
-            hint.name = "resign-missing"; hint.style.marginTop = 4; hint.style.marginBottom = 4; box.Add(hint);
-            var pool = win.SignablePool();
-            pool.Sort((x, y) =>
-            {
-                int a = missing.Contains(x.MainLane) ? 0 : 1, b = missing.Contains(y.MainLane) ? 0 : 1;
-                return a != b ? a.CompareTo(b) : y.GetLaneScore(y.MainLane).CompareTo(x.GetLaneScore(x.MainLane));
-            });
-            bool full = me.Team.Roster.Count >= s.World.Config.ai.maxRoster;
-            int n = 0;
-            foreach (var p in pool)
-            {
-                if (n++ >= 16) break;
-                bool need = missing.Contains(p.MainLane);
-                var r = Line(30);
-                if (need) { var tag = UiKit.Lbl(UiStrings.ResignMissingTag, 11, UiKit.Bad, true); tag.style.width = 48; tag.style.flexShrink = 0; r.Add(tag); }
-                var ask = win.ResignAsk(p);
-                r.Add(Dim(string.Format(UiStrings.ResignLineFormat, p.Name, LaneName(s, p.MainLane), p.Age, UiKit.Int(p.GetLaneScore(p.MainLane)), Pot(p), UiKit.Yuan(ask.Total)), 13));
-                long id = p.Id;
-                r.Add(UiKit.Btn(UiStrings.ResignSign, () => ui.SignFree(id), need ? UiKit.Warn : UiKit.Accent, !full, 12));
-                box.Add(r);
-            }
-            row.Add(box);
-            // my roster + finish
-            var side = UiKit.Block(UiKit.Panel, 6);
-            side.name = "resign-roster";
-            side.style.width = 330; side.style.flexShrink = 0; UiKit.Pad(side, 10);
-            side.Add(UiKit.Lbl(UiStrings.RosterTitle, 16, UiKit.Accent, true));
-            foreach (var lane in s.World.Players.lanes)
-            {
-                var r = UiKit.Row(24);
-                var ln = UiKit.Lbl(lane.displayName, 13, missing.Contains(lane.id) ? UiKit.Bad : UiKit.TextDim, true); ln.style.width = 48; ln.style.flexShrink = 0; r.Add(ln);
-                var names = new List<string>();
-                foreach (var p in me.Team.Roster) if (p.MainLane == lane.id) names.Add(p.Name);
-                r.Add(UiKit.Ellipsis(UiKit.Lbl(names.Count == 0 ? UiStrings.EmptyLane : string.Join(UiStrings.ListSeparator, names), 13, UiKit.Text)));
-                side.Add(r);
-            }
-            bool ok = win.CanFinish() == TransferError.None;
-            if (!ok) { var w = UiKit.Lbl(UiStrings.ResignBlocked, 12, UiKit.Bad); w.style.whiteSpace = WhiteSpace.Normal; w.style.marginTop = 6; side.Add(w); }
-            var fin = UiKit.Btn(UiStrings.ResignFinish, ui.FinishWindow, UiKit.Good, ok, 15);
-            fin.name = "finish-window"; fin.style.height = 34; fin.style.marginTop = 8;
-            side.Add(fin);
-            row.Add(side);
         }
     }
 }
