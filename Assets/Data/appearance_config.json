@@ -1,0 +1,1056 @@
+{
+ "mapping": {
+  "b0": -31,
+  "b1": 1.5,
+  "harmony_min": -15,
+  "harmony_max": 12
+ },
+ "generation": {
+  "tolerance": 1,
+  "rounds": 12,
+  "restarts": 8
+ },
+ "surgery": {
+  "fail_chance": 0.08,
+  "min_age": 18
+ },
+ "kit_change_fee": 20000,
+ "slots": [
+  {
+   "id": "face",
+   "name": "脸型",
+   "weight": 0.2,
+   "procedure": "瘦脸/改脸型",
+   "price": 150000,
+   "surgical": true,
+   "changeable": true,
+   "options": [
+    {
+     "id": "oval",
+     "name": "鹅蛋脸",
+     "gen_weight": 1.0,
+     "score": 78,
+     "widths": [
+      4,
+      6,
+      7,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      7,
+      7,
+      6,
+      5,
+      3
+     ]
+    },
+    {
+     "id": "melon",
+     "name": "瓜子脸",
+     "gen_weight": 1.0,
+     "score": 85,
+     "widths": [
+      4,
+      6,
+      7,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      7,
+      6,
+      5,
+      3,
+      2
+     ]
+    },
+    {
+     "id": "round",
+     "name": "圆脸",
+     "gen_weight": 1.0,
+     "score": 62,
+     "widths": [
+      4,
+      6,
+      7,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      7,
+      6,
+      4
+     ]
+    },
+    {
+     "id": "square",
+     "name": "方脸",
+     "gen_weight": 1.0,
+     "score": 55,
+     "widths": [
+      4,
+      6,
+      7,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      7,
+      5
+     ]
+    },
+    {
+     "id": "long",
+     "name": "长脸",
+     "gen_weight": 1.0,
+     "score": 35,
+     "widths": [
+      4,
+      6,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      6,
+      6,
+      5,
+      4,
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "id": "eyes",
+   "name": "眼型",
+   "weight": 0.22,
+   "procedure": "眼综合",
+   "price": 80000,
+   "surgical": true,
+   "changeable": true,
+   "options": [
+    {
+     "id": "bright",
+     "name": "亮眼",
+     "gen_weight": 1.0,
+     "score": 85,
+     "stamps": [
+      {
+       "x": 7,
+       "y": 10,
+       "mirror": true,
+       "rows": [
+        "dd",
+        "dw",
+        "di"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "round",
+     "name": "大圆眼",
+     "gen_weight": 1.0,
+     "score": 78,
+     "stamps": [
+      {
+       "x": 7,
+       "y": 9,
+       "mirror": true,
+       "rows": [
+        "dd",
+        "dw",
+        "dd",
+        "ii"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fox",
+     "name": "上挑眼",
+     "gen_weight": 1.0,
+     "score": 72,
+     "stamps": [
+      {
+       "x": 7,
+       "y": 11,
+       "mirror": true,
+       "rows": [
+        "d.",
+        "dd"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "droopy",
+     "name": "下垂眼",
+     "gen_weight": 1.0,
+     "score": 64,
+     "stamps": [
+      {
+       "x": 7,
+       "y": 11,
+       "mirror": true,
+       "rows": [
+        "dd",
+        "d."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "dot",
+     "name": "豆豆眼",
+     "gen_weight": 1.0,
+     "score": 55,
+     "stamps": [
+      {
+       "x": 7,
+       "y": 11,
+       "mirror": true,
+       "rows": [
+        ".d",
+        ".j"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "narrow",
+     "name": "细长眼",
+     "gen_weight": 1.0,
+     "score": 40,
+     "stamps": [
+      {
+       "x": 7,
+       "y": 12,
+       "mirror": true,
+       "rows": [
+        "dd"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "brows",
+   "name": "眉毛",
+   "weight": 0.08,
+   "procedure": "修眉",
+   "price": 3000,
+   "surgical": false,
+   "changeable": true,
+   "options": [
+    {
+     "id": "sword",
+     "name": "剑眉",
+     "gen_weight": 1.0,
+     "score": 80,
+     "stamps": [
+      {
+       "x": 7,
+       "y": 8,
+       "mirror": true,
+       "rows": [
+        "d.",
+        ".d"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "flat",
+     "name": "平眉",
+     "gen_weight": 1.0,
+     "score": 65,
+     "stamps": [
+      {
+       "x": 7,
+       "y": 9,
+       "mirror": true,
+       "rows": [
+        "dd"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "worried",
+     "name": "八字眉",
+     "gen_weight": 1.0,
+     "score": 40,
+     "stamps": [
+      {
+       "x": 7,
+       "y": 8,
+       "mirror": true,
+       "rows": [
+        ".d",
+        "d."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "none",
+     "name": "无",
+     "gen_weight": 0.5,
+     "score": 30,
+     "stamps": []
+    }
+   ]
+  },
+  {
+   "id": "mouth",
+   "name": "嘴",
+   "weight": 0.1,
+   "procedure": "微笑唇/丰唇",
+   "price": 20000,
+   "surgical": true,
+   "changeable": true,
+   "options": [
+    {
+     "id": "smile",
+     "name": "微笑",
+     "gen_weight": 1.0,
+     "score": 80,
+     "stamps": [
+      {
+       "x": 10,
+       "y": 14,
+       "mirror": false,
+       "rows": [
+        "d..d",
+        ".dd."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "small",
+     "name": "小嘴",
+     "gen_weight": 1.0,
+     "score": 66,
+     "stamps": [
+      {
+       "x": 11,
+       "y": 15,
+       "mirror": false,
+       "rows": [
+        "dd"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "smirk",
+     "name": "撇嘴",
+     "gen_weight": 1.0,
+     "score": 55,
+     "stamps": [
+      {
+       "x": 11,
+       "y": 14,
+       "mirror": false,
+       "rows": [
+        "..d",
+        "dd."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "open",
+     "name": "张嘴",
+     "gen_weight": 1.0,
+     "score": 42,
+     "stamps": [
+      {
+       "x": 11,
+       "y": 14,
+       "mirror": false,
+       "rows": [
+        "dd",
+        "rr"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hair",
+   "name": "发型",
+   "weight": 0.18,
+   "procedure": "造型",
+   "price": 5000,
+   "surgical": false,
+   "changeable": true,
+   "options": [
+    {
+     "id": "messy",
+     "name": "碎盖",
+     "gen_weight": 1.0,
+     "score": 82,
+     "rows": [
+      "........................",
+      "......h..hh..h.h........",
+      ".....hhhhhhhhhhhhhh.....",
+      "....hhhhhhhhhhhhhhhh....",
+      "...hhhhhhhhhhhhhhhhhh...",
+      "...hhhhhhhhhhhhhhhhhh...",
+      "...hhhhhhhhhhhhhhhhhh...",
+      "...hhhhhhhhhhhhhhhhhh...",
+      "...hhh.hhhh.hhh.hhhhh...",
+      "...hh...h.h...h...hhh...",
+      "...h..............hh....",
+      "...h...............h...."
+     ]
+    },
+    {
+     "id": "side",
+     "name": "侧分",
+     "gen_weight": 1.0,
+     "score": 80,
+     "rows": [
+      "........................",
+      "........................",
+      "......hhhhhhhhhhh.......",
+      "....hhhhhhhhhhhhhhh.....",
+      "...hhhhhhhhhhhhhhhhh....",
+      "...hhhhhhhhhhhhhhhhhh...",
+      "...hhhhhhhhhhhhhhhhhh...",
+      "...hhhhhhhhhhhhhhhhhh...",
+      "...hhh...hhhhhhhhhhhh...",
+      "...hh......hhhhhhhhhh...",
+      "...h..........hhhhhhh...",
+      "...h.............hhhh...",
+      "...................hh..."
+     ]
+    },
+    {
+     "id": "mullet",
+     "name": "狼尾",
+     "gen_weight": 1.0,
+     "score": 70,
+     "rows": [
+      "........................",
+      "........................",
+      "......hhhhhhhhhhh.......",
+      "....hhhhhhhhhhhhhhh.....",
+      "...hhhhhhhhhhhhhhhhh....",
+      "...hhhhhhhhhhhhhhhhhh...",
+      "..hhhhhhhhhhhhhhhhhhhh..",
+      "..hhhhhhhhhhhhhhhhhhhh..",
+      "..hhhhhh.hhhh.hhhhhhhh..",
+      "..hhhh...hh.h....hhhhh..",
+      "..hhh.............hhhh..",
+      "..bhh..............hhb..",
+      "..bbh..............hbb..",
+      "..bbb..............bbb..",
+      "..bbb..............bbb..",
+      "...bb..............bb...",
+      "...b................b..."
+     ]
+    },
+    {
+     "id": "spiky",
+     "name": "刺猬头",
+     "gen_weight": 1.0,
+     "score": 66,
+     "rows": [
+      ".....h....hh....h.......",
+      ".....hh..hhh...hhh......",
+      "....hhhhhhhhhhhhhhh.h...",
+      "...hhhhhhhhhhhhhhhhhh...",
+      "..hhhhhhhhhhhhhhhhhhhh..",
+      "...hhhhhhhhhhhhhhhhhhh..",
+      "..hhhhhhhhhhhhhhhhhhhh..",
+      "...hhhhhhhhhhhhh.hhhhhh.",
+      "..hhhh.hhhhhh.h...hhhh..",
+      "...hh...hh.h......hhh...",
+      "...h...............hh...",
+      "..hh................h..."
+     ]
+    },
+    {
+     "id": "middle",
+     "name": "中分",
+     "gen_weight": 1.0,
+     "score": 60,
+     "rows": [
+      "........................",
+      "........................",
+      ".......hhhhhhhhhh.......",
+      ".....hhhhhhhhhhhhhh.....",
+      "....hhhhhhhhhhhhhhhh....",
+      "...hhhhhhhhhhhhhhhhhh...",
+      "...hhhhhhhh..hhhhhhhh...",
+      "...hhhhhhh....hhhhhhh...",
+      "...hhhhhh......hhhhhh...",
+      "...hhhh..........hhhh...",
+      "...hhh............hhh...",
+      "...hh..............hh...",
+      "...hh..............hh...",
+      "...h................h..."
+     ]
+    },
+    {
+     "id": "slick",
+     "name": "背头",
+     "gen_weight": 1.0,
+     "score": 55,
+     "rows": [
+      "........................",
+      ".......hhhhhhhhhh.......",
+      ".....hhhhhhhhhhhhhh.....",
+      "....hhhhhhhhhhhhhhhh....",
+      "...hhhhhhhhhhhhhhhhhh...",
+      "...hhhhhhhhhhhhhhhhhh...",
+      "...hhh............hhh...",
+      "...hh..............hh...",
+      "...hh..............hh...",
+      "....h..............h...."
+     ]
+    },
+    {
+     "id": "buzz",
+     "name": "寸头",
+     "gen_weight": 1.0,
+     "score": 45,
+     "rows": [
+      "........................",
+      "........................",
+      ".......hhhhhhhhhh.......",
+      ".....hhhhhhhhhhhhhh.....",
+      "....hhhhhhhhhhhhhhhh....",
+      "....hhhhhhhhhhhhhhhh....",
+      "....hh............hh....",
+      "....h..............h...."
+     ]
+    },
+    {
+     "id": "bowl",
+     "name": "锅盖头",
+     "gen_weight": 1.0,
+     "score": 28,
+     "rows": [
+      "........................",
+      "........................",
+      ".......hhhhhhhhhh.......",
+      ".....hhhhhhhhhhhhhh.....",
+      "....hhhhhhhhhhhhhhhh....",
+      "...hhhhhhhhhhhhhhhhhh...",
+      "...hhhhhhhhhhhhhhhhhh...",
+      "...hhhhhhhhhhhhhhhhhh...",
+      "...hhhhhhhhhhhhhhhhhh...",
+      "...hhhhhhhhhhhhhhhhhh...",
+      "...hh..............hh...",
+      "...hh..............hh..."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hair_color",
+   "name": "发色",
+   "weight": 0.08,
+   "procedure": "染发",
+   "price": 3000,
+   "surgical": false,
+   "changeable": true,
+   "options": [
+    {
+     "id": "black",
+     "name": "黑",
+     "gen_weight": 3.5,
+     "score": 68,
+     "hex": "#2E2C38"
+    },
+    {
+     "id": "darkbrown",
+     "name": "深棕",
+     "gen_weight": 2.5,
+     "score": 72,
+     "hex": "#4A3226"
+    },
+    {
+     "id": "flax",
+     "name": "亚麻",
+     "gen_weight": 1,
+     "score": 70,
+     "hex": "#9C7652"
+    },
+    {
+     "id": "bluegrey",
+     "name": "蓝灰",
+     "gen_weight": 0.8,
+     "score": 70,
+     "hex": "#5F8696"
+    },
+    {
+     "id": "silver",
+     "name": "银灰",
+     "gen_weight": 0.6,
+     "score": 62,
+     "hex": "#B9BCC6"
+    },
+    {
+     "id": "wine",
+     "name": "酒红",
+     "gen_weight": 0.6,
+     "score": 60,
+     "hex": "#7A2E3A"
+    },
+    {
+     "id": "pink",
+     "name": "雾粉",
+     "gen_weight": 0.5,
+     "score": 52,
+     "hex": "#D79AAE"
+    },
+    {
+     "id": "gold",
+     "name": "金",
+     "gen_weight": 0.5,
+     "score": 48,
+     "hex": "#D9B35A"
+    }
+   ]
+  },
+  {
+   "id": "complexion",
+   "name": "肤质",
+   "weight": 0.14,
+   "procedure": "美白嫩肤",
+   "price": 30000,
+   "surgical": true,
+   "changeable": true,
+   "options": [
+    {
+     "id": "clear",
+     "name": "光洁",
+     "gen_weight": 1.0,
+     "score": 85,
+     "stamps": [
+      {
+       "x": 9,
+       "y": 13,
+       "mirror": true,
+       "rows": [
+        "g"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "normal",
+     "name": "普通",
+     "gen_weight": 2,
+     "score": 62,
+     "stamps": []
+    },
+    {
+     "id": "freckles",
+     "name": "雀斑",
+     "gen_weight": 1.0,
+     "score": 50,
+     "stamps": [
+      {
+       "x": 6,
+       "y": 14,
+       "mirror": true,
+       "rows": [
+        "f.f"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "darkcircles",
+     "name": "黑眼圈",
+     "gen_weight": 1.0,
+     "score": 38,
+     "stamps": [
+      {
+       "x": 7,
+       "y": 13,
+       "mirror": true,
+       "rows": [
+        "ss"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "acne",
+     "name": "痘痘",
+     "gen_weight": 1.0,
+     "score": 25,
+     "stamps": [
+      {
+       "x": 8,
+       "y": 14,
+       "mirror": false,
+       "rows": [
+        "p"
+       ]
+      },
+      {
+       "x": 15,
+       "y": 15,
+       "mirror": false,
+       "rows": [
+        "p"
+       ]
+      },
+      {
+       "x": 16,
+       "y": 12,
+       "mirror": false,
+       "rows": [
+        "p"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "skin",
+   "name": "肤色",
+   "weight": 0,
+   "procedure": "",
+   "price": 0,
+   "surgical": false,
+   "changeable": false,
+   "options": [
+    {
+     "id": "cool",
+     "name": "冷白",
+     "gen_weight": 1.5,
+     "hex": "#FBE7DC"
+    },
+    {
+     "id": "warm",
+     "name": "暖白",
+     "gen_weight": 3,
+     "hex": "#F8DCC4"
+    },
+    {
+     "id": "natural",
+     "name": "自然",
+     "gen_weight": 3,
+     "hex": "#EEC9A8"
+    },
+    {
+     "id": "wheat",
+     "name": "小麦",
+     "gen_weight": 1.5,
+     "hex": "#D9A77E"
+    },
+    {
+     "id": "bronze",
+     "name": "古铜",
+     "gen_weight": 0.5,
+     "hex": "#B57E57"
+    },
+    {
+     "id": "ruddy",
+     "name": "偏红",
+     "gen_weight": 0.5,
+     "hex": "#F0C2AE"
+    }
+   ]
+  },
+  {
+   "id": "eye_color",
+   "name": "眼睛颜色",
+   "weight": 0,
+   "procedure": "美瞳",
+   "price": 2000,
+   "surgical": false,
+   "changeable": true,
+   "options": [
+    {
+     "id": "black",
+     "name": "黑",
+     "gen_weight": 5,
+     "hex": "#1C1622"
+    },
+    {
+     "id": "brown",
+     "name": "棕",
+     "gen_weight": 3.5,
+     "hex": "#5A3A28"
+    },
+    {
+     "id": "blue",
+     "name": "蓝",
+     "gen_weight": 0.4,
+     "hex": "#3A6FD0"
+    },
+    {
+     "id": "green",
+     "name": "绿",
+     "gen_weight": 0.3,
+     "hex": "#3E9A6A"
+    },
+    {
+     "id": "red",
+     "name": "红",
+     "gen_weight": 0.2,
+     "hex": "#C0394B"
+    },
+    {
+     "id": "gold",
+     "name": "金",
+     "gen_weight": 0.3,
+     "hex": "#D9A33A"
+    }
+   ]
+  },
+  {
+   "id": "blush",
+   "name": "腮红",
+   "weight": 0,
+   "procedure": "妆容",
+   "price": 0,
+   "surgical": false,
+   "changeable": true,
+   "options": [
+    {
+     "id": "none",
+     "name": "无",
+     "gen_weight": 1,
+     "hex": ""
+    },
+    {
+     "id": "pink",
+     "name": "淡粉",
+     "gen_weight": 2,
+     "hex": "#F3A5B0"
+    },
+    {
+     "id": "red",
+     "name": "红",
+     "gen_weight": 1,
+     "hex": "#E86C7C"
+    },
+    {
+     "id": "orange",
+     "name": "橘",
+     "gen_weight": 0.6,
+     "hex": "#F09A70"
+    }
+   ]
+  }
+ ],
+ "harmony": [
+  {
+   "a": "hair:bowl",
+   "b": "face:long",
+   "delta": -6
+  },
+  {
+   "a": "hair:middle",
+   "b": "face:long",
+   "delta": -5
+  },
+  {
+   "a": "hair:buzz",
+   "b": "face:square",
+   "delta": 4
+  },
+  {
+   "a": "hair:slick",
+   "b": "face:melon",
+   "delta": 4
+  },
+  {
+   "a": "hair:messy",
+   "b": "face:round",
+   "delta": 3
+  },
+  {
+   "a": "eyes:narrow",
+   "b": "brows:sword",
+   "delta": 5
+  },
+  {
+   "a": "eyes:bright",
+   "b": "brows:sword",
+   "delta": 3
+  },
+  {
+   "a": "eyes:droopy",
+   "b": "brows:worried",
+   "delta": -5
+  },
+  {
+   "a": "eyes:droopy",
+   "b": "mouth:smile",
+   "delta": 3
+  },
+  {
+   "a": "hair_color:pink",
+   "b": "hair:buzz",
+   "delta": -4
+  },
+  {
+   "a": "hair_color:silver",
+   "b": "eyes:narrow",
+   "delta": 3
+  },
+  {
+   "a": "hair_color:gold",
+   "b": "hair:spiky",
+   "delta": 3
+  },
+  {
+   "a": "mouth:open",
+   "b": "eyes:dot",
+   "delta": -3
+  },
+  {
+   "a": "brows:none",
+   "b": "complexion:darkcircles",
+   "delta": -3
+  }
+ ],
+ "kit": {
+  "cuts": [
+   {
+    "id": "tee",
+    "name": "T恤"
+   },
+   {
+    "id": "jacket",
+    "name": "长袖外套"
+   },
+   {
+    "id": "polo",
+    "name": "polo衫"
+   },
+   {
+    "id": "racing",
+    "name": "赛车服"
+   }
+  ],
+  "patterns": [
+   {
+    "id": "solid",
+    "name": "纯色"
+   },
+   {
+    "id": "vstripes",
+    "name": "竖条"
+   },
+   {
+    "id": "hstripes",
+    "name": "横条"
+   },
+   {
+    "id": "shoulders",
+    "name": "肩部撞色"
+   },
+   {
+    "id": "chevron",
+    "name": "V字"
+   }
+  ],
+  "colors": [
+   {
+    "id": "red",
+    "name": "红",
+    "hex": "#D8343F"
+   },
+   {
+    "id": "orange",
+    "name": "橙",
+    "hex": "#F07A2A"
+   },
+   {
+    "id": "gold",
+    "name": "金",
+    "hex": "#E9B949"
+   },
+   {
+    "id": "green",
+    "name": "绿",
+    "hex": "#2E9E6B"
+   },
+   {
+    "id": "cyan",
+    "name": "青",
+    "hex": "#2AA7B8"
+   },
+   {
+    "id": "blue",
+    "name": "蓝",
+    "hex": "#2F5DBE"
+   },
+   {
+    "id": "navy",
+    "name": "藏青",
+    "hex": "#22305A"
+   },
+   {
+    "id": "purple",
+    "name": "紫",
+    "hex": "#6B3FA8"
+   },
+   {
+    "id": "pink",
+    "name": "粉",
+    "hex": "#F08CB4"
+   },
+   {
+    "id": "white",
+    "name": "白",
+    "hex": "#EEF0EA"
+   },
+   {
+    "id": "grey",
+    "name": "灰",
+    "hex": "#8A8F9C"
+   },
+   {
+    "id": "black",
+    "name": "黑",
+    "hex": "#2B2A33"
+   }
+  ]
+ }
+}

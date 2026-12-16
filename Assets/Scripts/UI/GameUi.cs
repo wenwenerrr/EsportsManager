@@ -210,13 +210,29 @@ namespace EsportsManager.UI
         }
 
         /// <summary>An event text from the session's text table with player names filled in.</summary>
-        public string EventText(string key, long? player, long? partner)
+        public string EventText(string key, long? player, long? partner) => EventText(key, player, partner, 0, null, false);
+
+        /// <summary>
+        /// An event body: with <paramref name="variants"/> the personality variant for the subjects is picked by
+        /// <paramref name="serial"/> (design/gdd/relationships.md 3.1); <paramref name="partnerName"/> replaces {partner} when set.
+        /// </summary>
+        public string EventText(string key, long? player, long? partner, int serial, string partnerName, bool variants = true)
         {
-            string t = Session.EventTexts != null ? Session.EventTexts.Get(key) : "[" + key + "]";
+            var table = Session.EventTexts;
+            if (table != null && variants)
+                key = table.Pick(key, TraitsOf(player), TraitsOf(partner), serial);
+            string t = table != null ? table.Get(key) : "[" + key + "]";
+            string other = partnerName ?? (partner.HasValue ? Session.PlayerName(partner.Value) : "");
             // Display only: no-break spaces, because UI Toolkit otherwise breaks the line at the space after a leading player
             // name and leaves the name alone on the first line (observed in the 1512x950 capture).
-            return EventEffectText.Fill(t, player.HasValue ? Session.PlayerName(player.Value) : "", partner.HasValue ? Session.PlayerName(partner.Value) : "")
-                .Replace(' ', '\u00A0');
+            return EventEffectText.Fill(t, player.HasValue ? Session.PlayerName(player.Value) : "", other).Replace(' ', '\u00A0');
+        }
+
+        private IReadOnlyList<string> TraitsOf(long? id)
+        {
+            if (!id.HasValue) return null;
+            var p = Session.RosterPlayer(id.Value);
+            return p?.Traits;
         }
 
         /// <summary>Answers a choice through the session; a refusal (e.g. leave vs. planned actions) stays in the pop-up.</summary>
@@ -232,7 +248,8 @@ namespace EsportsManager.UI
         public void ClosePopups()
         {
             while (Stack.IsTop(ScreenId.OfferPopup) || Stack.IsTop(ScreenId.ChoicePopup) || Stack.IsTop(ScreenId.TrainingPopup)
-                || Stack.IsTop(ScreenId.MediaPopup) || Stack.IsTop(ScreenId.NoticePopup)) Stack.Pop();
+                || Stack.IsTop(ScreenId.MediaPopup) || Stack.IsTop(ScreenId.NoticePopup)
+                || Stack.IsTop(ScreenId.SurgeryPopup) || Stack.IsTop(ScreenId.KitPopup) || Stack.IsTop(ScreenId.RelationsPopup)) Stack.Pop();
             Refresh();
         }
 
@@ -476,7 +493,7 @@ namespace EsportsManager.UI
             var overlay = new VisualElement();
             overlay.style.position = Position.Absolute;
             overlay.style.left = overlay.style.top = overlay.style.right = overlay.style.bottom = 0;
-            overlay.style.backgroundColor = new Color(0f, 0f, 0f, 0.6f);
+            overlay.style.backgroundColor = UiKit.Overlay;
             overlay.style.alignItems = Align.Center; overlay.style.justifyContent = Justify.Center;
 
             var box = UiKit.Block(UiKit.Panel, 8);

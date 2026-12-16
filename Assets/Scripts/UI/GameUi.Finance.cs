@@ -72,7 +72,7 @@ namespace EsportsManager.UI
             var overlay = new VisualElement();
             overlay.style.position = Position.Absolute;
             overlay.style.left = overlay.style.top = overlay.style.right = overlay.style.bottom = 0;
-            overlay.style.backgroundColor = new Color(0f, 0f, 0f, 0.6f);
+            overlay.style.backgroundColor = UiKit.Overlay;
             overlay.style.alignItems = Align.Center; overlay.style.justifyContent = Justify.Center;
             return overlay;
         }

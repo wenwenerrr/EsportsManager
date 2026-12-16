@@ -40,7 +40,7 @@ namespace EsportsManager.UI
             float R = Mathf.Min(rect.width, rect.height) * 0.46f;
             var p = ctx.painter2D;
             p.lineWidth = 1f;
-            p.strokeColor = new Color(1f, 1f, 1f, 0.18f);
+            p.strokeColor = new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.2f);
             foreach (float f in new[] { 0.5f, 1f })
             {
                 p.BeginPath();
@@ -65,11 +65,18 @@ namespace EsportsManager.UI
         /// <summary>Style tag text "名字 · 后期" (name only without a tag).</summary>
         public static string WithTag(string name, ClubStyle? tag) => tag == null ? name : string.Format(UiStrings.StyleTagFormat, name, UiStrings.StyleName(tag.Value));
 
-        /// <summary>One scouted player: radar + name / lane / age / potential range.</summary>
-        public static VisualElement PlayerRow(ScoutedPlayerData p, float radar, int font)
+        /// <summary>One scouted player: portrait (when <paramref name="s"/> has appearances) + radar + name / lane / age / potential range.</summary>
+        public static VisualElement PlayerRow(ScoutedPlayerData p, float radar, int font, GameSession s = null, int portraitScale = 1)
         {
-            var r = UiKit.Row(radar + 4);
+            var portrait = s != null ? Portraits.Of(s, s.FindPlayer(p.Id), portraitScale) : null;
+            var r = UiKit.Row(Mathf.Max(radar, portrait != null ? portrait.style.height.value.value : 0f) + 4);
             r.style.marginBottom = 2;
+            if (portrait != null)
+            {
+                portrait.style.marginRight = 6;
+                if (!p.IsStarter) portrait.style.opacity = 0.6f;
+                r.Add(portrait);
+            }
             r.Add(new PhaseRadar(p.Phases, radar, p.IsStarter ? new Color(0.35f, 0.63f, 0.94f, 0.55f) : new Color(0.6f, 0.63f, 0.7f, 0.4f)));
             var col = new VisualElement(); col.style.marginLeft = 6; col.style.flexGrow = 1; col.style.minWidth = 0;
             var top = UiKit.Ellipsis(UiKit.Lbl(p.Name + UiStrings.TraitSeparator + p.LaneName, font, p.IsStarter ? UiKit.Text : UiKit.TextDim, p.IsStarter));
@@ -171,7 +178,7 @@ namespace EsportsManager.UI
             foreach (var p in info.Players)
             {
                 if (!p.IsStarter) { bench.Add(p.Name + UiStrings.TraitSeparator + p.LaneName); continue; }
-                var cell = PlayerRow(p, 34, 12);
+                var cell = PlayerRow(p, 34, 12, ui.Session, 1);
                 cell.style.width = Length.Percent(50); cell.style.flexShrink = 0;
                 grid.Add(cell);
             }
@@ -280,7 +287,7 @@ namespace EsportsManager.UI
             card.Add(UiKit.Ellipsis(UiKit.Lbl(meta, 13, UiKit.Text)));
             var exp = UiKit.Lbl(string.Format(UiStrings.OfferExpiringFormat, o.ExpiringContracts), 13, o.ExpiringContracts > 0 ? UiKit.Warn : UiKit.TextDim);
             exp.style.marginBottom = 6; card.Add(exp);
-            foreach (var p in o.Players) card.Add(LeagueWidgets.PlayerRow(p, 44, 13));
+            foreach (var p in o.Players) card.Add(LeagueWidgets.PlayerRow(p, 40, 13, ui.Session, 2));
             var b = UiKit.Btn(sel ? UiStrings.OfferPicked : UiStrings.OfferPick, () => ui.SelectOffer(o.Index), sel ? UiKit.Good : UiKit.Accent, true, 14);
             b.name = "offer-pick-" + o.Index; b.style.marginTop = 8; b.style.height = 30;
             card.Add(b);

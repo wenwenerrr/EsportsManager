@@ -3,7 +3,7 @@ using System;
 namespace EsportsManager.UI
 {
     /// <summary>The state the player build should present at launch (debug / screenshot use).</summary>
-    public enum DemoState { Main, Card, Assign, Offer, Summary, Lineup, Report, Standings, Name, EventPrep, Regular, Bracket, FinalsQual, Choice, Events, Training, Specialty, JobOffers, News, Opponent, XferRetire, XferRenew, XferPoach, XferOffer, XferHub, XferAuction, XferResign, Media, FireSale, Crisis, Fired }
+    public enum DemoState { Main, Card, Assign, Offer, Summary, Lineup, Report, Standings, Name, EventPrep, Regular, Bracket, FinalsQual, Choice, Events, Training, Specialty, JobOffers, News, Opponent, XferRetire, XferRenew, XferPoach, XferOffer, XferHub, XferAuction, XferResign, Media, FireSale, Crisis, Fired, Surgery, Kit, Relations }
 
     /// <summary>
     /// Debug launch arguments of the built player, all parsed here:
@@ -28,6 +28,10 @@ namespace EsportsManager.UI
     /// the finals walked through the UI, then the transfer window advanced with default answers to that step (rev 4: poach / hub /
     /// resign all show the transfer hub, on the poach / free-market tab; resign with an empty lane) (debug set-up so the
     /// step has content: see <see cref="TransferDemo"/>); <c>media</c> = media-invitation pop-up; <c>fire-sale</c> = settlement with the fire-sale notice; <c>crisis</c> = crisis banner + chip-in notice; <c>fired</c> = 被解雇 + new offers (playtest 2026-10-30).
+    /// APPEARANCE: <c>surgery</c> = surgery pop-up on the first adult with eyes and hair stepped; <c>kit</c> = kit pop-up with a
+    /// racing-suit draft (design/gdd/appearance.md).
+    /// RELATIONSHIPS: <c>relations</c> = relationship pop-up after the demo sets a sweet CP, a rival CP (feud) and two more
+    /// notable pairs (design/gdd/relationships.md).
     /// Without <c>--demo</c> the game starts at the naming screen; every other demo skips it and keeps the default club name.</item>
     /// <item><c>--segments N</c> auto-play N scripted segments before presenting (events of earlier segments are auto-played
     /// with the scripted lineup - debug only, never in normal play).</item>

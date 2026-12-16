@@ -75,6 +75,13 @@ namespace EsportsManager.UI
                 15, s.Team.Funds < 0 ? UiKit.Bad : runway < 6 ? UiKit.Warn : UiKit.Good, true);
             r.name = "funds-runway"; r.style.flexShrink = 0;
             bar.Add(r);
+            if (s.Appearances != null && s.PlayerClub != null)
+            {
+                var kb = UiKit.Btn(s.KitChangeFee > 0 ? string.Format(UiStrings.KitButtonFeeFormat, UiKit.Yuan(s.KitChangeFee)) : UiStrings.KitButton,
+                    ui.OpenKit, UiKit.PanelLight);
+                kb.name = "kit-button"; kb.style.marginLeft = 10;
+                bar.Add(kb);
+            }
             return bar;
         }
 
@@ -241,7 +248,7 @@ namespace EsportsManager.UI
             overlay.name = "poach-popup";
             overlay.style.position = Position.Absolute;
             overlay.style.left = overlay.style.top = overlay.style.right = overlay.style.bottom = 0;
-            overlay.style.backgroundColor = new Color(0f, 0f, 0f, 0.6f);
+            overlay.style.backgroundColor = UiKit.Overlay;
             overlay.style.alignItems = Align.Center; overlay.style.justifyContent = Justify.Center;
             var box = UiKit.Block(UiKit.Panel, 8);
             box.style.width = 600; box.style.maxWidth = Length.Percent(92); UiKit.Pad(box, 18);
@@ -333,6 +340,8 @@ namespace EsportsManager.UI
                 bool listed = win.IsListed(p);
                 bool joined = s.World.Market(p).JoinedYear == win.Year;
                 string tag = !me.Team.CanStart(p) ? UiStrings.HubMinorTag : listed ? UiStrings.HubListedTag : joined ? UiStrings.HubNewTag : "";
+                var face = Portraits.Of(s, p, 1);
+                if (face != null) { face.style.marginRight = 6; r.Add(face); }
                 r.Add(Name(p.Name + UiStrings.TraitSeparator + LaneName(s, p.MainLane) + UiStrings.TraitSeparator + string.Format(UiStrings.AgeFormat, p.Age) + tag, 190));
                 r.Add(Dim(win.IsScouted(p) ? string.Format(UiStrings.HubPlayerHiddenFormat, UiKit.Yuan(p.Salary))
                     : string.Format(UiStrings.HubPlayerFormat, UiKit.Int(p.GetLaneScore(p.MainLane)), UiKit.Yuan((long)s.World.Economy.Value(p)), UiKit.Yuan(p.Salary)), 11));
@@ -408,6 +417,8 @@ namespace EsportsManager.UI
                 if (n++ >= 14) break;
                 var p = o.Player;
                 var r = Line(30);
+                var face = Portraits.Of(s, p, 1);
+                if (face != null) { face.style.marginRight = 6; r.Add(face); }
                 r.Add(Name(Who(s, p), 170));
                 r.Add(Dim(string.Format(UiStrings.PoachLineFormat, s.World.Clubs[o.SellerId].Name, UiKit.Int(p.GetLaneScore(p.MainLane)),
                     UiKit.Int(s.World.Economy.Honor(p)), UiKit.Yuan(o.Fee), UiKit.Yuan(o.NewSalary)), 11));
@@ -434,6 +445,8 @@ namespace EsportsManager.UI
                 bool need = missing.Contains(p.MainLane);
                 var r = Line(30);
                 if (need) { var tag = UiKit.Lbl(UiStrings.ResignMissingTag, 11, UiKit.Bad, true); tag.style.width = 48; tag.style.flexShrink = 0; r.Add(tag); }
+                var face = Portraits.Of(s, p, 1);
+                if (face != null) { face.style.marginRight = 6; r.Add(face); }
                 var ask = win.ResignAsk(p);
                 r.Add(Dim(string.Format(UiStrings.ResignLineFormat, p.Name, LaneName(s, p.MainLane), p.Age, UiKit.Int(p.GetLaneScore(p.MainLane)), Pot(p), UiKit.Yuan(ask.Total)), 12));
                 long id = p.Id;

@@ -1,0 +1,114 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1280px; height: 720px; overflow: hidden; font-family: "PingFang SC", "Hiragino Sans GB", sans-serif; }
+.app { width: 1280px; height: 720px; display: flex; flex-direction: column; padding: 14px 16px; gap: 12px; position: relative; }
+.top { display: flex; gap: 10px; align-items: stretch; height: 74px; flex-shrink: 0; }
+.club { display: flex; flex-direction: column; justify-content: center; padding: 0 16px; min-width: 210px; }
+.club b { font-size: 22px; } .club span { font-size: 13px; opacity: .75; }
+.stat { display: flex; flex-direction: column; justify-content: center; padding: 0 16px; min-width: 110px; }
+.stat span { font-size: 12px; opacity: .7; } .stat b { font-size: 24px; }
+.stat.money { min-width: 190px; }
+.next { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 16px; gap: 6px; }
+.next .cd { font-size: 15px; font-weight: 700; }
+.tactics { display: flex; gap: 6px; } .tactics i { font-style: normal; font-size: 12px; padding: 3px 12px; }
+.grid { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: 12px; min-height: 0; }
+.card { padding: 12px 14px; display: flex; flex-direction: column; gap: 7px; position: relative; min-height: 0; }
+.head { display: flex; gap: 10px; align-items: center; }
+.ph { width: 56px; height: 68px; flex-shrink: 0; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+.ph img { width: 48px; height: 58px; image-rendering: pixelated; }
+.nm { display: flex; align-items: center; gap: 6px; font-size: 19px; font-weight: 800; }
+.lane, .tag { font-size: 11px; font-weight: 600; padding: 2px 7px; }
+.age { margin-left: auto; font-size: 12px; font-weight: 500; opacity: .6; }
+.tr { font-size: 12.5px; margin-top: 3px; }
+.chips { display: flex; gap: 6px; }
+.chip { flex: 1; display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; padding: 3px 8px; }
+.chip b { font-size: 15px; }
+.bars { display: flex; flex-direction: column; gap: 4px; }
+.bar { display: flex; align-items: center; gap: 8px; font-size: 11.5px; }
+.bar label { width: 28px; opacity: .75; }
+.bar .track { flex: 1; height: 12px; position: relative; overflow: hidden; }
+.bar .fill { height: 100%; }
+.bar em { font-style: normal; font-weight: 700; width: 22px; text-align: right; }
+.acts { display: flex; gap: 6px; margin-top: auto; }
+.acts button, .bot button { font-family: inherit; font-size: 13px; font-weight: 700; padding: 5px 14px; cursor: pointer; }
+.bot { display: flex; align-items: center; gap: 8px; height: 50px; flex-shrink: 0; padding: 0 14px; }
+.bot .msg { flex: 1; font-size: 13px; }
+.label { position: absolute; right: 16px; bottom: 74px; font-size: 13px; padding: 6px 12px; z-index: 5; }
+
+body { background: #B4E2C8; }
+.app { background: conic-gradient(#C1E8D2 25%, #B4E2C8 0 50%, #C1E8D2 0 75%, #B4E2C8 0) 0 0/32px 32px; color: #2C3B33; font-family: "Menlo", "PingFang SC", monospace; }
+.pix { box-shadow: 0 -4px 0 0 #2C3B33, 0 4px 0 0 #2C3B33, -4px 0 0 0 #2C3B33, 4px 0 0 0 #2C3B33, inset 0 -4px 0 0 rgba(0,0,0,.08), inset 0 4px 0 0 rgba(255,255,255,.6); }
+.top > div { background: #FFF8E6; margin: 4px; }
+.club b { color: #E8577A; } .stat span { color: #5E7A69; opacity: 1; } .stat b { color: #2C3B33; } .stat.money b { color: #2E9E5B; } .next .cd { color: #D9822B; }
+.tactics i { background: #D6EFDF; box-shadow: 0 0 0 2px #2C3B33; } .tactics i.on { background: #FF8FAB; color: #2C3B33; font-weight: 700; }
+.grid { padding: 4px; gap: 16px; }
+.card { background: #FFF4DC; color: #2C3B33; }
+.ph { background: #76B2E6; box-shadow: 0 0 0 3px #2C3B33; }
+.lane { background: #2C3B33; color: #FFF4D6; } .tag { background: #46B979; color: #fff; } .tag.bench { background: #A08C6B; }
+.tr { color: #B0573C; }
+.chip { background: #F2E2BE; box-shadow: inset 0 -2px 0 rgba(0,0,0,.12); } .chip b.good { color: #2E8B57; } .chip b.mid { color: #C47F17; } .chip b.bad { color: #C6403A; }
+.track { background: #EADBB6; box-shadow: inset 0 0 0 2px #2C3B33; height: 12px; } .fill { background: repeating-linear-gradient(90deg, #FF8FAB 0 6px, #FF6F91 6px 8px); }
+.bar:nth-child(2) .fill { background: repeating-linear-gradient(90deg, #7AD3F0 0 6px, #4FB6D9 6px 8px); } .bar:nth-child(3) .fill { background: repeating-linear-gradient(90deg, #8EE3A1 0 6px, #5BC777 6px 8px); } .bar:nth-child(4) .fill { background: repeating-linear-gradient(90deg, #FFD166 0 6px, #F2B33D 6px 8px); }
+.acts button, .bot button { border: none; background: #D6EFDF; color: #2C3B33; box-shadow: 0 0 0 2px #2C3B33, inset 0 -3px 0 rgba(0,0,0,.15); }
+.acts button.p { background: #FF8FAB; }
+.bot { background: #FFF8E6; margin: 0 4px; } .bot .msg { color: #5E7A69; } .bot .msg::before { content: "▶ "; color: #E8577A; }
+.bot button.go { background: #FFD166; padding: 8px 22px; font-size: 15px; }
+.label { background: #FFD166; color: #2C3B33; font-weight: 700; box-shadow: 0 0 0 3px #2C3B33; }
+</style></head><body>
+<div class="app">
+  <div class="top">
+    <div class="club pix"><b>星火电竞</b><span>第 1 年 · 第 3 / 12 赛段</span></div>
+    <div class="stat money pix"><span>资金</span><b>¥1,729,071</b></div>
+    <div class="stat pix"><span>人气</span><b>50.4</b></div>
+    <div class="stat pix"><span>默契</span><b>57.1</b></div>
+    <div class="stat pix"><span>行动点</span><b>6 / 8</b></div>
+    <div class="next pix"><div class="cd">距离 春季赛 还有 3 个赛段</div>
+      <div class="tactics"><i class="on">入侵</i><i>发育</i><i>团战</i></div></div>
+  </div>
+  <div class="grid"><div class="card pix">
+  <div class="head"><div class="ph"><img src="assets/Nimbus.png"></div>
+    <div style="flex:1"><div class="nm">Nimbus<span class="lane">打野</span><span class="tag">首发</span><span class="age">25 岁</span></div>
+    <div class="tr">义气 · 圆滑</div></div></div>
+  <div class="chips"><div class="chip">心情<b class="good">87</b></div><div class="chip">压力<b class="mid">48</b></div><div class="chip">颜值<b class="good">71</b></div><div class="chip">人气<b class="bad">33</b></div></div>
+  <div class="bars"><div class="bar"><label>前期</label><div class="track"><div class="fill" style="width:72%"></div></div><em>72</em></div><div class="bar"><label>团战</label><div class="track"><div class="fill" style="width:78%"></div></div><em>78</em></div><div class="bar"><label>后期</label><div class="track"><div class="fill" style="width:62%"></div></div><em>62</em></div><div class="bar"><label>指挥</label><div class="track"><div class="fill" style="width:55%"></div></div><em>55</em></div></div>
+  <div class="acts"><button class="p">训练</button><button>直播</button><button>休息</button></div>
+</div><div class="card pix">
+  <div class="head"><div class="ph"><img src="assets/Wren.png"></div>
+    <div style="flex:1"><div class="nm">Wren<span class="lane">发育路</span><span class="tag">首发</span><span class="age">20 岁</span></div>
+    <div class="tr">果断 · 沉稳</div></div></div>
+  <div class="chips"><div class="chip">心情<b class="good">97</b></div><div class="chip">压力<b class="mid">43</b></div><div class="chip">颜值<b class="good">66</b></div><div class="chip">人气<b class="bad">33</b></div></div>
+  <div class="bars"><div class="bar"><label>前期</label><div class="track"><div class="fill" style="width:64%"></div></div><em>64</em></div><div class="bar"><label>团战</label><div class="track"><div class="fill" style="width:88%"></div></div><em>88</em></div><div class="bar"><label>后期</label><div class="track"><div class="fill" style="width:58%"></div></div><em>58</em></div><div class="bar"><label>指挥</label><div class="track"><div class="fill" style="width:64%"></div></div><em>64</em></div></div>
+  <div class="acts"><button class="p">训练</button><button>直播</button><button>休息</button></div>
+</div><div class="card pix">
+  <div class="head"><div class="ph"><img src="assets/Karma.png"></div>
+    <div style="flex:1"><div class="nm">Karma<span class="lane">游走</span><span class="tag">首发</span><span class="age">25 岁</span></div>
+    <div class="tr">认真 · 聪明</div></div></div>
+  <div class="chips"><div class="chip">心情<b class="good">83</b></div><div class="chip">压力<b class="mid">51</b></div><div class="chip">颜值<b class="mid">52</b></div><div class="chip">人气<b class="bad">30</b></div></div>
+  <div class="bars"><div class="bar"><label>前期</label><div class="track"><div class="fill" style="width:50%"></div></div><em>50</em></div><div class="bar"><label>团战</label><div class="track"><div class="fill" style="width:54%"></div></div><em>54</em></div><div class="bar"><label>后期</label><div class="track"><div class="fill" style="width:48%"></div></div><em>48</em></div><div class="bar"><label>指挥</label><div class="track"><div class="fill" style="width:53%"></div></div><em>53</em></div></div>
+  <div class="acts"><button class="p">训练</button><button>直播</button><button>休息</button></div>
+</div><div class="card pix">
+  <div class="head"><div class="ph"><img src="assets/Saga.png"></div>
+    <div style="flex:1"><div class="nm">Saga<span class="lane">对抗路</span><span class="tag">首发</span><span class="age">24 岁</span></div>
+    <div class="tr">犹豫 · 懒惰</div></div></div>
+  <div class="chips"><div class="chip">心情<b class="good">71</b></div><div class="chip">压力<b class="mid">50</b></div><div class="chip">颜值<b class="mid">60</b></div><div class="chip">人气<b class="mid">40</b></div></div>
+  <div class="bars"><div class="bar"><label>前期</label><div class="track"><div class="fill" style="width:45%"></div></div><em>45</em></div><div class="bar"><label>团战</label><div class="track"><div class="fill" style="width:64%"></div></div><em>64</em></div><div class="bar"><label>后期</label><div class="track"><div class="fill" style="width:53%"></div></div><em>53</em></div><div class="bar"><label>指挥</label><div class="track"><div class="fill" style="width:38%"></div></div><em>38</em></div></div>
+  <div class="acts"><button class="p">训练</button><button>直播</button><button>休息</button></div>
+</div><div class="card pix">
+  <div class="head"><div class="ph"><img src="assets/阿木.png"></div>
+    <div style="flex:1"><div class="nm">阿木<span class="lane">中路</span><span class="tag">首发</span><span class="age">18 岁</span></div>
+    <div class="tr">强势 · 沉稳</div></div></div>
+  <div class="chips"><div class="chip">心情<b class="good">68</b></div><div class="chip">压力<b class="good">19</b></div><div class="chip">颜值<b class="mid">55</b></div><div class="chip">人气<b class="bad">39</b></div></div>
+  <div class="bars"><div class="bar"><label>前期</label><div class="track"><div class="fill" style="width:60%"></div></div><em>60</em></div><div class="bar"><label>团战</label><div class="track"><div class="fill" style="width:69%"></div></div><em>69</em></div><div class="bar"><label>后期</label><div class="track"><div class="fill" style="width:63%"></div></div><em>63</em></div><div class="bar"><label>指挥</label><div class="track"><div class="fill" style="width:63%"></div></div><em>63</em></div></div>
+  <div class="acts"><button class="p">训练</button><button>直播</button><button>休息</button></div>
+</div><div class="card pix benchc">
+  <div class="head"><div class="ph"><img src="assets/Pebble.png"></div>
+    <div style="flex:1"><div class="nm">Pebble<span class="lane">中路</span><span class="tag bench">替补</span><span class="age">28 岁</span></div>
+    <div class="tr">认真 · 实际</div></div></div>
+  <div class="chips"><div class="chip">心情<b class="mid">40</b></div><div class="chip">压力<b class="good">12</b></div><div class="chip">颜值<b class="mid">42</b></div><div class="chip">人气<b class="mid">47</b></div></div>
+  <div class="bars"><div class="bar"><label>前期</label><div class="track"><div class="fill" style="width:41%"></div></div><em>41</em></div><div class="bar"><label>团战</label><div class="track"><div class="fill" style="width:53%"></div></div><em>53</em></div><div class="bar"><label>后期</label><div class="track"><div class="fill" style="width:56%"></div></div><em>56</em></div><div class="bar"><label>指挥</label><div class="track"><div class="fill" style="width:56%"></div></div><em>56</em></div></div>
+  <div class="acts"><button class="p">训练</button><button>直播</button><button>休息</button></div>
+</div></div>
+  <div class="bot pix"><span class="msg">给选手安排训练、直播或休息，然后结算本赛段</span>
+    <button>队服</button><button>拉赞助</button><button class="go">结算本赛段</button></div>
+  <div class="label">C3 · 薄荷</div>
+</div></body></html>

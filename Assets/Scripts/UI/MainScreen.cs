@@ -64,12 +64,12 @@ namespace EsportsManager.UI
             var bar = UiKit.Row(64);
             bar.style.marginBottom = 6; bar.style.flexShrink = 0;
             bar.Add(PhaseStrengthBlock(t.PhaseStrength));
-            bar.Add(StatBlock(UiStrings.Popularity, UiKit.F1(t.Popularity), UiKit.Scale(t.Popularity), 84));
-            bar.Add(StatBlock(UiStrings.Funds, UiKit.Yuan(t.Funds), t.Funds < 0 ? UiKit.Bad : UiKit.Good, 175));
-            bar.Add(StatBlock(UiStrings.Chemistry, UiKit.F1(t.Chemistry), UiKit.Scale(t.Chemistry), 84));
+            bar.Add(StatBlock(UiStrings.Popularity, UiKit.F1(t.Popularity), UiKit.Scale(t.Popularity), 96));
+            bar.Add(StatBlock(UiStrings.Funds, UiKit.Yuan(t.Funds), t.Funds < 0 ? UiKit.Bad : UiKit.Good, 200));
+            bar.Add(StatBlock(UiStrings.Chemistry, UiKit.F1(t.Chemistry), UiKit.Scale(t.Chemistry), 96));
             bar.Add(StatBlock(UiStrings.ActionPoints, string.Format(UiStrings.PairFormat, pv.PointsRemaining, t.ActionPoints),
                 pv.PointsRemaining > 0 ? UiKit.Accent : UiKit.TextDim, 100));
-            var seg = UiKit.Block(UiKit.PanelLight);
+            var seg = UiKit.Block(UiKit.Panel);
             seg.style.flexBasis = 250; seg.style.flexGrow = 1f; seg.style.flexShrink = 1; seg.style.minWidth = 0; seg.style.overflow = Overflow.Hidden; seg.style.height = Length.Percent(100); seg.style.marginRight = 6;
             seg.style.justifyContent = Justify.Center; UiKit.Pad(seg, 8);
             var season = ui.Session.Season;
@@ -190,7 +190,7 @@ namespace EsportsManager.UI
             var card = UiKit.Block(UiKit.Panel, 6);
             card.name = "card-" + c.Id;
             card.style.flexGrow = 1; card.style.flexBasis = Length.Percent(ui.CardsOnly ? 45f : 30f);
-            card.style.height = 330;
+            card.style.height = 342;
             card.style.flexShrink = 0;
             card.style.marginRight = 6; card.style.marginBottom = 6;
             UiKit.Pad(card, 8);
@@ -207,7 +207,7 @@ namespace EsportsManager.UI
                     c.IsStarter ? UiKit.Accent : UiKit.Warn, true, 11);
                 tog.name = "starter-toggle-" + c.Id;
                 tog.style.height = 20; tog.style.marginLeft = 6; tog.style.paddingLeft = tog.style.paddingRight = 6;
-                if (!c.IsStarter) tog.style.color = UiKit.Background;
+                if (!c.IsStarter) tog.style.color = UiKit.Text;
                 r1.Add(tog);
             }
             else r1.Add(Tag(c.IsStarter ? UiStrings.Starter : UiStrings.Bench, c.IsStarter ? UiKit.Accent : UiKit.PanelLight));
@@ -216,14 +216,32 @@ namespace EsportsManager.UI
             if (onLeave) { var lt = Tag(UiStrings.OnLeaveTag, UiKit.Warn); lt.name = "on-leave-" + c.Id; r1.Add(lt); }
             r1.Add(UiKit.Spacer());
             r1.Add(UiKit.Lbl(string.Format(UiStrings.AgeFormat, c.Age), 13, UiKit.TextDim));
-            card.Add(r1);
 
             var r2 = UiKit.Row(22);
             r2.Add(UiKit.Lbl(string.Join(UiStrings.TraitSeparator, c.TraitNames), 13, UiKit.Warn));
             r2.Add(UiKit.Spacer());
             r2.Add(Gap(UiKit.Lbl(UiStrings.PotentialEstimate, 12, UiKit.TextDim)));
             r2.Add(UiKit.Lbl(string.Format(UiStrings.PotentialRangeFormat, c.PotentialLow, c.PotentialHigh), 14, UiKit.Accent, true));
-            card.Add(r2);
+
+            // Portrait (design/gdd/appearance.md): click to open the surgery pop-up. Name and trait rows sit beside it.
+            var head = new VisualElement();
+            head.style.flexDirection = FlexDirection.Row; head.style.alignItems = Align.Center; head.style.flexShrink = 0;
+            var portrait = Portraits.Of(ui.Session, ui.Session.RosterPlayer(c.Id), 2);
+            if (portrait != null)
+            {
+                long sid = c.Id;
+                portrait.name = "portrait-" + c.Id;
+                portrait.tooltip = UiStrings.PortraitTooltip;
+                portrait.style.marginRight = 8;
+                portrait.AddManipulator(new Clickable(() => ui.OpenSurgery(sid)));
+                head.Add(portrait);
+            }
+            var info = new VisualElement();
+            info.style.flexGrow = 1; info.style.flexShrink = 1; info.style.minWidth = 0;
+            info.Add(r1);
+            info.Add(r2);
+            head.Add(info);
+            card.Add(head);
 
             var r3 = UiKit.Row(26);
             r3.style.marginTop = 2;
@@ -276,7 +294,7 @@ namespace EsportsManager.UI
             long pid = c.Id;
             // On leave (Story 006 choice): no action point may go to him; the buttons are disabled and the reason shown.
             var tb = UiKit.Btn(UiStrings.TrainButton, () => ui.OpenTraining(pid), UiKit.Warn, !onLeave && hasPhases);
-            tb.name = "train-" + c.Id; tb.style.color = UiKit.Background;
+            tb.name = "train-" + c.Id; tb.style.color = UiKit.Text;
             a2.Add(tb);
             a2.Add(UiKit.Btn(UiStrings.Stream, () => ui.Stream(pid), UiKit.Accent, !onLeave));
             a2.Add(UiKit.Btn(UiStrings.Rest, () => ui.Rest(pid), UiKit.Good, !onLeave));
@@ -369,7 +387,7 @@ namespace EsportsManager.UI
             fill.style.backgroundColor = focus >= 0.55f ? UiKit.Good : focus >= 0.3f ? UiKit.Accent : UiKit.TextDim;
             bar.Add(fill);
             var v = UiKit.Lbl(focus.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture), 11, UiKit.Text, true);
-            v.style.textShadow = new TextShadow { offset = new Vector2(1, 1), color = new Color(0, 0, 0, 0.8f) };
+            v.style.textShadow = new TextShadow { offset = new Vector2(1, 1), color = new Color(1f, 0.97f, 0.88f, 0.9f) };
             v.style.unityTextAlign = TextAnchor.MiddleCenter;
             bar.Add(v);
             return bar;
@@ -423,7 +441,7 @@ namespace EsportsManager.UI
                     var tag = Tag(n, UiKit.Good);
                     tag.name = "specialty-tag-" + c.Id;
                     tag.style.marginLeft = 0; tag.style.marginRight = 4;
-                    ((Label)tag[0]).style.color = UiKit.Background; ((Label)tag[0]).style.unityFontStyleAndWeight = FontStyle.Bold;
+                    ((Label)tag[0]).style.color = UiKit.OnDark; ((Label)tag[0]).style.unityFontStyleAndWeight = FontStyle.Bold;
                     row.Add(tag);
                 }
             var next = ClosestUnowned(c);
@@ -455,7 +473,7 @@ namespace EsportsManager.UI
         {
             var bar = UiKit.Row(44);
             bar.name = "bottom-bar"; bar.style.flexShrink = 0;
-            bar.style.backgroundColor = UiKit.Panel; bar.style.paddingLeft = bar.style.paddingRight = 8;
+            bar.style.backgroundColor = UiKit.Panel; bar.style.paddingLeft = bar.style.paddingRight = 8; UiKit.Frame(bar, UiKit.PanelBorder);
             bar.style.borderTopLeftRadius = bar.style.borderTopRightRadius = 4;
             // A plan that cannot be resolved (e.g. an incomplete lineup) shows why, unless a fresh refusal is on screen.
             bool blocked = !pv.Error.IsNone;
@@ -466,6 +484,22 @@ namespace EsportsManager.UI
             msg.style.flexGrow = 1; msg.style.flexShrink = 1; msg.style.minWidth = 0;
             msg.style.whiteSpace = WhiteSpace.NoWrap; msg.style.textOverflow = TextOverflow.Ellipsis;
             bar.Add(msg);
+
+            // Relationships (design/gdd/relationships.md)
+            if (ui.Session.Team != null)
+            {
+                var rb = UiKit.Btn(UiStrings.RelationsButton, ui.OpenRelations, UiKit.PanelLight);
+                rb.name = "relations-button";
+                bar.Add(rb);
+            }
+
+            // Kit (design/gdd/appearance.md 3.4): the first design is free at any time; later ones in the transfer window.
+            if (ui.Session.Appearances != null && ui.Session.PlayerClub != null)
+            {
+                var kb = UiKit.Btn(UiStrings.KitButton, ui.OpenKit, UiKit.PanelLight);
+                kb.name = "kit-button";
+                bar.Add(kb);
+            }
 
             // Media invitations (economy.md 媒体邀约): reopen the pop-up to accept / decline
             int media = ui.Session.MediaInvitations.Count;

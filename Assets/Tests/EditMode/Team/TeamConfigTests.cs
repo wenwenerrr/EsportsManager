@@ -20,7 +20,8 @@ namespace EsportsManager.Tests.Teams
             + "'popularity':{'alpha':0.25,'random_range':0.15,'weight_club':1,'weight_lane_score':1,'weight_looks':0.8,'weight_stream':1.5,'weight_win_rate':1,'weight_business':0.8},"
             + "'club_popularity':{'initial':30,'beta':0.2,'random_range':0.1,'weight_starter_popularity':1,'weight_win_rate':1,'weight_rank':0.5},"
             + "'results':{'window':10,'default_win_rate':50},"
-            + "'livestream':{'base_income':500,'income_per_popularity':20,'second_stream_factor':0.5}}").Replace('\'', '"');
+            + "'livestream':{'base_income':500,'income_per_popularity':20,'second_stream_factor':0.5},"
+            + "'relationship':{'r0_scale':30,'r0_jitter':10,'d_compat':4,'d_win':1,'tier_feud':-60,'tier_bad':-20,'tier_good':20,'tier_best':60}}").Replace('\'', '"');
 
         private static string Json(string from, string to)
         {

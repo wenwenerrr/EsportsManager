@@ -31,8 +31,9 @@
 | 12 | year-review 破产和年终总结 | UI | MVP | Not Started (story 007) | — (minimal) | league, transfer |
 | 13 | ui-screens 文字界面 | UI | MVP | Implemented (009, 004, 006) | — (minimal) | all |
 | 14 | headless-simulator 自动模拟器与策略机器人 | Meta | MVP | Python prototype done (tools/sim/); C# port = story 014 | — (minimal) | match, growth, economy, league |
-| 15 | avatars 程序生成头像 | UI | Vertical Slice | Not Started (story 010) | — (minimal) | player-model |
+| 15 | avatars 像素头像、整容、队服 | UI | Vertical Slice | Implemented (2026-11-17, draft rev 1, not reviewed) | design/gdd/appearance.md | player-model, economy, transfer |
 | 16 | patch 版本更新 | Gameplay | Full Vision | Not Started | — (GDD when scheduled) | match, transfer |
+| 17 | relationships 选手关系、CP 与性格文案 | Narrative | Vertical Slice | Implemented (2026-11-19, draft rev 1, not reviewed) | design/gdd/relationships.md | player-model, events, team-state, transfer |
 
 ---
 

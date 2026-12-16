@@ -359,6 +359,1046 @@
     {
       "key": "evt.choice_teammate_conflict.text",
       "text": "{player} 和 {partner} 闹了矛盾，一起来找你评理。"
+    },
+    {
+      "key": "evt.rel_cold_war.title",
+      "text": "冷战"
+    },
+    {
+      "key": "evt.rel_cold_war.text",
+      "text": "{player} 和 {partner} 已经三天没说过一句话了，训练赛里报点都绕着对方走。"
+    },
+    {
+      "key": "evt.rel_cold_war.text@reserved",
+      "text": "{player} 和 {partner} 开始冷战。两个人本来话就少，现在基地安静得像图书馆。"
+    },
+    {
+      "key": "evt.rel_cold_war.text@lively",
+      "text": "平时最吵的那个不说话了：{player} 和 {partner} 冷战以后，基地安静得让所有人都不习惯。"
+    },
+    {
+      "key": "evt.rel_cold_war.text@slick",
+      "text": "{player} 和 {partner} 冷战中。吃饭时一个说“帮我递下醋”，另一个把醋推给了旁边的人。"
+    },
+    {
+      "key": "evt.rel_blame.title",
+      "text": "复盘甩锅"
+    },
+    {
+      "key": "evt.rel_blame.text",
+      "text": "输了比赛，复盘会上 {player} 和 {partner} 同时指着回放：“你看，这波是你的。”"
+    },
+    {
+      "key": "evt.rel_blame.text@selfish",
+      "text": "复盘会刚开始，{player} 和 {partner} 就异口同声：“这把不怪我。”教练默默关掉了投影。"
+    },
+    {
+      "key": "evt.rel_blame.text@assertive",
+      "text": "复盘时 {player} 和 {partner} 越吵越凶，最后谁也没听教练讲完，摔门走了一个。"
+    },
+    {
+      "key": "evt.rel_blame.text@gentle",
+      "text": "复盘时 {player} 和 {partner} 都没大声说话，可一句“你当时在想什么”，比吵架还扎心。"
+    },
+    {
+      "key": "evt.rel_stream_diss.title",
+      "text": "直播互相内涵"
+    },
+    {
+      "key": "evt.rel_stream_diss.text",
+      "text": "{player} 在直播里说“某些人只会抢人头”，当晚 {partner} 就在自己直播间回了一句“某些人只会送人头”。粉丝吃瓜吃到撑。"
+    },
+    {
+      "key": "evt.rel_stream_diss.text.2",
+      "text": "{player} 和 {partner} 两个直播间的弹幕开始互相串门吵架。被问起时两人都说“不知道啊”，其实心里门儿清。"
+    },
+    {
+      "key": "evt.rel_stream_diss.text@honest",
+      "text": "有观众问 {player} 和 {partner} 关系怎么样，老实人憋了半天：“……还行吧。”这三个字被剪成了全网热梗。"
+    },
+    {
+      "key": "evt.rel_rivals_to_friends.title",
+      "text": "不打不相识"
+    },
+    {
+      "key": "evt.rel_rivals_to_friends.text",
+      "text": "赢下关键一战，一直不对付的 {player} 和 {partner} 在台上撞了个满怀。两人沉默了两秒，同时笑出了声。"
+    },
+    {
+      "key": "evt.rel_rivals_to_friends.text.2",
+      "text": "庆功宴上，{player} 端着可乐走到 {partner} 面前：“之前的事，算了。”{partner} 跟他碰了一下杯：“早该算了。”"
+    },
+    {
+      "key": "evt.rel_rivals_to_friends.text@loyal",
+      "text": "那波团战，{player} 和 {partner} 都毫不犹豫地冲上去替对方挡了技能。下场后两人对视一眼：“谢了，兄弟。”"
+    },
+    {
+      "key": "evt.rel_duo_queue.title",
+      "text": "双排上分"
+    },
+    {
+      "key": "evt.rel_duo_queue.text",
+      "text": "{player} 和 {partner} 休息时约着双排，一晚上连胜十把，语音里的笑声就没停过。"
+    },
+    {
+      "key": "evt.rel_duo_queue.text.2",
+      "text": "{player} 和 {partner} 双排被路人认了出来，对面五个人直接投降。"
+    },
+    {
+      "key": "evt.rel_duo_queue.text@lively",
+      "text": "{player} 和 {partner} 双排上分，边打边唱，路人队友听得一愣一愣的，最后也跟着唱了起来。"
+    },
+    {
+      "key": "evt.rel_heart_to_heart.title",
+      "text": "深夜谈心"
+    },
+    {
+      "key": "evt.rel_heart_to_heart.text",
+      "text": "凌晨的天台上，{player} 和 {partner} 一直聊到天亮。压力好像被风吹走了一些。"
+    },
+    {
+      "key": "evt.rel_heart_to_heart.text@pessimistic",
+      "text": "{player} 和 {partner} 半夜睡不着，坐在训练室里聊“打不出来怎么办”。聊着聊着，好像也没那么可怕了。"
+    },
+    {
+      "key": "evt.rel_heart_to_heart.text@idealistic",
+      "text": "深夜，{player} 和 {partner} 聊起刚入行时的梦想。说着说着两人都笑了：“那就一起拿个冠军吧。”"
+    },
+    {
+      "key": "evt.rel_cp_born_sweet.title",
+      "text": "大势 CP 诞生"
+    },
+    {
+      "key": "evt.rel_cp_born_sweet.text",
+      "text": "一张 {player} 给 {partner} 递水的截图在网上疯传。粉丝给两人起了 CP 名，超话一夜涨粉十万。"
+    },
+    {
+      "key": "evt.rel_cp_born_sweet.text.2",
+      "text": "粉丝把 {player} 和 {partner} 赛后击掌的慢动作剪成视频，配上甜歌，播放量破了百万。一对大势 CP 就这么诞生了。"
+    },
+    {
+      "key": "evt.rel_cp_born_rival.title",
+      "text": "相爱相杀 CP"
+    },
+    {
+      "key": "evt.rel_cp_born_rival.text",
+      "text": "{player} 和 {partner} 互相嫌弃的名场面被做成了合集。粉丝们发现：这俩吵架的样子……好像有点好嗑？"
+    },
+    {
+      "key": "evt.rel_cp_born_rival.text.2",
+      "text": "“越吵越配”的弹幕刷满了屏幕。{player} 和 {partner} 自己都没想到，死对头也能被粉丝嗑成 CP。"
+    },
+    {
+      "key": "evt.rel_cp_sugar.title",
+      "text": "CP 发糖"
+    },
+    {
+      "key": "evt.rel_cp_sugar.text",
+      "text": "{player} 在采访里随口提了一句 {partner}，CP 超话当场过年。"
+    },
+    {
+      "key": "evt.rel_cp_sugar.text.2",
+      "text": "{player} 和 {partner} 穿着同款外套出现在基地。粉丝：“懂了，官方发糖。”"
+    },
+    {
+      "key": "evt.rel_cp_sugar.text@honest",
+      "text": "记者问 {player} 最喜欢哪个队友，他想都没想：“{partner} 啊。”CP 粉连夜做了一百张表情包。"
+    },
+    {
+      "key": "evt.rel_cp_rivalry.title",
+      "text": "CP 名场面"
+    },
+    {
+      "key": "evt.rel_cp_rivalry.text",
+      "text": "比赛时 {player} 和 {partner} 隔着屏幕互相嘲讽。镜头切过去的那一秒，弹幕刷满了“好嗑”。"
+    },
+    {
+      "key": "evt.rel_cp_rivalry.text.2",
+      "text": "{player} 抢了 {partner} 的人头，两人在语音里吵了一整局。赛后这段语音一放出来，CP 粉笑疯了。"
+    },
+    {
+      "key": "evt.choice_cp_fanservice.title",
+      "text": "粉丝要求营业"
+    },
+    {
+      "key": "evt.choice_cp_fanservice.text",
+      "text": "粉丝在超话里联名请愿：想看 {player} 和 {partner} 一起直播。"
+    },
+    {
+      "key": "evt.choice_cp_fanservice.opt0",
+      "text": "配合营业"
+    },
+    {
+      "key": "evt.choice_cp_fanservice.opt1",
+      "text": "婉拒，专心打比赛"
+    },
+    {
+      "key": "evt.choice_feud_mediate.title",
+      "text": "调解死对头"
+    },
+    {
+      "key": "evt.choice_feud_mediate.text",
+      "text": "{player} 和 {partner} 已经闹到训练赛都不想一起打了。再这样下去，整个队都要受影响。"
+    },
+    {
+      "key": "evt.choice_feud_mediate.opt0",
+      "text": "请两人吃顿火锅"
+    },
+    {
+      "key": "evt.choice_feud_mediate.opt1",
+      "text": "分开训练一阵子"
+    },
+    {
+      "key": "evt.choice_feud_mediate.opt2",
+      "text": "不管，让他们自己消化"
+    },
+    {
+      "key": "evt.trig_cp_collapse.title",
+      "text": "CP 塌房"
+    },
+    {
+      "key": "evt.trig_cp_collapse.text",
+      "text": "{player} 和 {partner} 闹僵的消息传了出去，CP 超话一夜之间变成了告别帖，不少粉丝取关了。"
+    },
+    {
+      "key": "evt.trig_cp_reconcile.title",
+      "text": "官宣和好"
+    },
+    {
+      "key": "evt.trig_cp_reconcile.text",
+      "text": "吵了这么久的 {player} 和 {partner}，竟然在直播里一起开黑了！相爱相杀的 CP 粉集体狂欢：“我就知道！”"
+    },
+    {
+      "key": "evt.trig_cp_split.title",
+      "text": "CP 被拆散"
+    },
+    {
+      "key": "evt.trig_cp_split.text",
+      "text": "{partner} 离队了。CP 粉在超话里哭成一片，{player} 看着身边空出来的座位，半天没说话。"
+    },
+    {
+      "key": "evt.trig_cp_split.text@optimistic",
+      "text": "{partner} 离队了。{player} 在超话里留了一句：“他去哪儿都会发光的。”评论区哭得更凶了。"
+    },
+    {
+      "key": "evt.train_breakthrough.text@diligent",
+      "text": "{player} 加练到凌晨三点，忽然想通了一个卡了他很久的细节。这一练顶两练，天花板好像也高了一截。"
+    },
+    {
+      "key": "evt.train_breakthrough.text@lazy",
+      "text": "最能摸鱼的 {player} 今天不知道哪根筋搭对了，练了半小时就悟了。队友：“凭什么？”"
+    },
+    {
+      "key": "evt.train_breakthrough.text@clever",
+      "text": "{player} 看了两遍职业选手的录像，就把那套思路吃透了。聪明人开起窍来就是快。"
+    },
+    {
+      "key": "evt.train_hot_hands.text@lively",
+      "text": "{player} 手感火热，边练边在语音里大喊“我是神！”，把隔壁的教练都喊过来了。"
+    },
+    {
+      "key": "evt.train_hot_hands.text@reserved",
+      "text": "{player} 一言不发地刷完了一整套训练，数据漂亮得像打印出来的。"
+    },
+    {
+      "key": "evt.train_hot_hands.text@assertive",
+      "text": "{player} 手感好到开始点名单挑队友，连赢五把后宣布：“今天谁都别想赢我。”"
+    },
+    {
+      "key": "evt.train_coach_praise.text@fragile",
+      "text": "教练夸了 {player} 一句，他愣了半天，小声说了句“谢谢”，耳朵都红了。之后练得比谁都卖力。"
+    },
+    {
+      "key": "evt.train_coach_praise.text@slick",
+      "text": "教练刚夸完，{player} 立刻接上：“都是教练教得好！”教练嘴上说别贫，嘴角却压不住。"
+    },
+    {
+      "key": "evt.train_coach_praise.text@selfish",
+      "text": "教练当众表扬了 {player}，他转头就发了条朋友圈，配文：“实至名归。”"
+    },
+    {
+      "key": "evt.train_scrim_crushed.text@optimistic",
+      "text": "{player} 在训练赛里被打爆，复盘时却乐呵呵的：“输给强队是好事，至少知道差在哪儿了。”话是这么说，压力还是上来了。"
+    },
+    {
+      "key": "evt.train_scrim_crushed.text@pessimistic",
+      "text": "训练赛被打爆后，{player} 一个人对着回放坐了一晚上，嘴里念叨着：“我是不是不适合打职业？”"
+    },
+    {
+      "key": "evt.train_scrim_crushed.text@resolute",
+      "text": "{player} 被对面按着打了一整场。结束后他一句话没说，直接点开了下一把。"
+    },
+    {
+      "key": "evt.train_scrim_crushed.text@assertive",
+      "text": "训练赛被打爆，{player} 复盘时一口咬定是队友的问题，会议室的气压低到了冰点。"
+    },
+    {
+      "key": "evt.train_sore_wrist.text@diligent",
+      "text": "{player} 练得太狠，手腕肿了。队医勒令他休息，他还偷偷用左手刷了半小时操作。"
+    },
+    {
+      "key": "evt.train_sore_wrist.text@lazy",
+      "text": "{player} 说手腕疼要去理疗。队医检查了半天说“看不太出来”，但还是让他歇了半天。"
+    },
+    {
+      "key": "evt.train_sore_wrist.text@fragile",
+      "text": "手腕一疼，{player} 就担心自己会不会像某些前辈一样早早退役，理疗时一直问队医：“还能打吗？”"
+    },
+    {
+      "key": "evt.train_pc_broken.text@lively",
+      "text": "{player} 的电脑冒烟时，他第一反应是开直播：“兄弟们看，这烟是不是很有电竞味儿！”换主机花了一笔钱，训练也耽误了。"
+    },
+    {
+      "key": "evt.train_pc_broken.text@pragmatic",
+      "text": "电脑冒烟后，{player} 冷静地拔掉电源，掏出手机比价，十分钟就下单了新主机。可这次训练还是泡汤了。"
+    },
+    {
+      "key": "evt.train_pc_broken.text@hesitant",
+      "text": "电脑坏了，{player} 在三款主机之间纠结了一下午，最后还是让队友帮他选的。训练也耽误了。"
+    },
+    {
+      "key": "evt.stream_viral.text@lively",
+      "text": "{player} 直播时边打边唱，神操作配上走调的歌声，被剪成鬼畜视频火遍全网。"
+    },
+    {
+      "key": "evt.stream_viral.text@reserved",
+      "text": "{player} 全程面无表情地打出一波五杀。弹幕刷爆了“这人是机器人吗”，片段一夜出圈。"
+    },
+    {
+      "key": "evt.stream_viral.text@honest",
+      "text": "观众问 {player} 刚才那波怎么想的，他老老实实回答：“没想，手滑了。”这句话火了。"
+    },
+    {
+      "key": "evt.stream_big_tipper.text@loyal",
+      "text": "一位神秘观众在直播间连刷礼物。{player} 把这笔钱一分不留，全拿去请队友吃了夜宵。"
+    },
+    {
+      "key": "evt.stream_big_tipper.text@slick",
+      "text": "神秘大哥连刷礼物，{player} 嘴甜得像抹了蜜，一口一个“哥”，大哥又追加了一轮。"
+    },
+    {
+      "key": "evt.stream_big_tipper.text@idealistic",
+      "text": "榜一大哥留言“好好打球”。{player} 认认真真回了一句：“一定，拿冠军给你看。”"
+    },
+    {
+      "key": "evt.stream_fan_art.text@fragile",
+      "text": "收到粉丝画的同人图，{player} 偷偷存进了手机相册，还设成了锁屏。"
+    },
+    {
+      "key": "evt.stream_fan_art.text@assertive",
+      "text": "{player} 收到粉丝画的同人图，第一句话是：“我本人比这帅。”然后美滋滋地设成了头像。"
+    },
+    {
+      "key": "evt.stream_fan_art.text@gentle",
+      "text": "{player} 收到粉丝的画，在直播里认认真真道了谢，还把每个细节都夸了一遍。"
+    },
+    {
+      "key": "evt.stream_slip.text@honest",
+      "text": "{player} 直播时一不小心说了句大实话，被截图挂上热搜，评论区吵翻了天。"
+    },
+    {
+      "key": "evt.stream_slip.text@assertive",
+      "text": "{player} 在直播里跟弹幕对线，一句狠话被截图疯传，公关部连夜开会。"
+    },
+    {
+      "key": "evt.stream_slip.text@slick",
+      "text": "{player} 直播口误被截了图。他立刻在评论区玩梗自嘲，可惜这次没压住。"
+    },
+    {
+      "key": "evt.stream_trolls.text@fragile",
+      "text": "黑粉涌进直播间刷屏，{player} 硬撑着打完一把，下播后把自己关在房间里，晚饭都没吃。"
+    },
+    {
+      "key": "evt.stream_trolls.text@optimistic",
+      "text": "黑粉刷屏嘲讽，{player} 念着弹幕笑出了声：“这条骂得有水平，给你加精。”可下播以后，他还是沉默了好一会儿。"
+    },
+    {
+      "key": "evt.stream_trolls.text@assertive",
+      "text": "黑粉进直播间带节奏，{player} 当场开麦对线半小时。嘴仗打赢了，心情输了。"
+    },
+    {
+      "key": "evt.stream_trolls.text@resolute",
+      "text": "黑粉刷屏嘲讽，{player} 一句不回，直到下播才对着墙发了会儿呆。"
+    },
+    {
+      "key": "evt.stream_platform_fine.text@lazy",
+      "text": "{player} 懒得换背景音乐，循环放了一首没版权的歌，被平台罚了款。"
+    },
+    {
+      "key": "evt.stream_platform_fine.text@pragmatic",
+      "text": "被罚款后，{player} 第一时间算了笔账：“这场直播白干了。下次我自己哼。”"
+    },
+    {
+      "key": "evt.rest_slept_well.text@lazy",
+      "text": "休息日 {player} 睡了十四个小时，醒来宣布：“这是我职业生涯最好的一天。”"
+    },
+    {
+      "key": "evt.rest_slept_well.text@diligent",
+      "text": "平时总加练的 {player} 终于睡了个整觉，醒来觉得键盘都变轻了。"
+    },
+    {
+      "key": "evt.rest_slept_well.text@pessimistic",
+      "text": "{player} 一觉睡醒，难得没有胡思乱想，觉得今天好像也没那么糟。"
+    },
+    {
+      "key": "evt.rest_family_visit.text@loyal",
+      "text": "家人来基地探班，{player} 拉着爸妈挨个介绍队友：“这是我兄弟，这也是我兄弟。”"
+    },
+    {
+      "key": "evt.rest_family_visit.text@reserved",
+      "text": "家人来探班，平时话不多的 {player} 陪他们逛了一下午，回来时嘴角一直挂着笑。"
+    },
+    {
+      "key": "evt.rest_family_visit.text@fragile",
+      "text": "妈妈带着家乡菜来看 {player}，他吃着吃着，眼眶就红了。"
+    },
+    {
+      "key": "evt.rest_secret_ranked.text@diligent",
+      "text": "说好休息，{player} 却觉得不练浑身难受，偷偷打了一整天排位。"
+    },
+    {
+      "key": "evt.rest_secret_ranked.text@lazy",
+      "text": "{player} 说要好好休息，结果躺在床上用手机打了一天排位。教练：“这也叫休息？”"
+    },
+    {
+      "key": "evt.rest_secret_ranked.text@hesitant",
+      "text": "{player} 纠结了一上午要不要休息，最后还是打开了游戏：“就打一把。”然后打到了半夜。"
+    },
+    {
+      "key": "evt.rest_food_poisoning.text@optimistic",
+      "text": "{player} 吃坏肚子进了医院，躺在病床上还安慰队友：“正好减肥。”医药费俱乐部出。"
+    },
+    {
+      "key": "evt.rest_food_poisoning.text@pragmatic",
+      "text": "吃坏肚子后，{player} 把那家路边摊拉进了黑名单，顺手给全队发了一份《基地周边避雷指南》。医药费俱乐部出。"
+    },
+    {
+      "key": "evt.biz_ad_viral.text@lively",
+      "text": "{player} 在广告里即兴加了段舞，甲方差点喊停。结果这段成了全网模仿的名场面。"
+    },
+    {
+      "key": "evt.biz_ad_viral.text@reserved",
+      "text": "{player} 在广告里只有一句台词，念得像在读说明书。没想到这股反差萌火了。"
+    },
+    {
+      "key": "evt.biz_bonus.text@earnest",
+      "text": "{player} 拍广告时一条一条认真过，甲方感动得当场加钱。"
+    },
+    {
+      "key": "evt.biz_bonus.text@slick",
+      "text": "{player} 在片场把甲方哄得眉开眼笑，临走时报酬涨了一半。"
+    },
+    {
+      "key": "evt.biz_exhausting_shoot.text@fragile",
+      "text": "广告拍了十几条，{player} 在回基地的车上就睡着了，被叫醒时一脸茫然。"
+    },
+    {
+      "key": "evt.biz_exhausting_shoot.text@assertive",
+      "text": "导演让重拍第十五遍时，{player} 终于忍不住了：“你直接告诉我要什么！”拍完整个人都蔫了。"
+    },
+    {
+      "key": "evt.biz_contract_penalty.text@lazy",
+      "text": "{player} 的闹钟响了三遍都没起来，拍摄迟到两小时，违约金照赔。"
+    },
+    {
+      "key": "evt.biz_contract_penalty.text@hesitant",
+      "text": "{player} 出门前换了四套衣服都没定下来，到片场时已经迟到两小时了。违约金照赔。"
+    },
+    {
+      "key": "evt.state_breakdown.text@fragile",
+      "text": "压力太大了，{player} 打着打着突然哭了出来，躲进房间谁叫也不出来。"
+    },
+    {
+      "key": "evt.state_breakdown.text@assertive",
+      "text": "压力爆表的 {player} 一拳砸在桌上，键盘飞出去半米。然后他把自己锁进了房间。"
+    },
+    {
+      "key": "evt.state_breakdown.text@reserved",
+      "text": "{player} 一句抱怨都没有，直到某天训练时突然摘下耳机，一个人走了出去。"
+    },
+    {
+      "key": "evt.state_breakthrough.text@clever",
+      "text": "{player} 某天复盘时突然停下来：“我好像懂这个游戏是怎么运转的了。”"
+    },
+    {
+      "key": "evt.state_breakthrough.text@idealistic",
+      "text": "{player} 说他梦见自己捧起了冠军奖杯，醒来后打法像换了一个人。"
+    },
+    {
+      "key": "evt.state_slump.text@pessimistic",
+      "text": "{player} 连着好几天对着屏幕发呆，嘴里念叨：“我是不是已经过气了？”"
+    },
+    {
+      "key": "evt.state_slump.text@optimistic",
+      "text": "一向乐呵呵的 {player} 也笑不出来了，打什么都不对劲。"
+    },
+    {
+      "key": "evt.state_medical.text@diligent",
+      "text": "常年加练的 {player} 终于被查出了腱鞘炎，医生看着片子直摇头。治疗费不便宜。"
+    },
+    {
+      "key": "evt.state_pair_quarrel.text@assertive",
+      "text": "{player} 和 {partner} 为了一波团战该谁先上吵得不可开交，谁都不肯先低头。"
+    },
+    {
+      "key": "evt.state_pair_quarrel.text@selfish",
+      "text": "团战输了，{player} 和 {partner} 都觉得是对方的锅。吵完以后，两人谁也不理谁。"
+    },
+    {
+      "key": "evt.state_pair_quarrel.text@slick",
+      "text": "{player} 和 {partner} 吵了起来，一个阴阳怪气，一个越说越气，最后不欢而散。"
+    },
+    {
+      "key": "evt.choice_home_leave.text@loyal",
+      "text": "{player} 说家里有事想请假，又怕耽误训练，犹豫了好久才来找你。"
+    },
+    {
+      "key": "evt.choice_home_leave.text@slick",
+      "text": "{player} 说家里有事要请假，语气诚恳得有点可疑。"
+    },
+    {
+      "key": "evt.choice_extra_stream.text@pragmatic",
+      "text": "赞助商希望 {player} 临时加一场带货直播。他算了算提成，眼睛亮了。"
+    },
+    {
+      "key": "evt.choice_extra_stream.text@idealistic",
+      "text": "赞助商希望 {player} 临时加一场带货直播。他皱起眉：“我是来打比赛的，不是来卖货的。”"
+    },
+    {
+      "key": "evt.choice_variety_show.text@lively",
+      "text": "一档综艺节目想请 {player} 当嘉宾。他已经开始琢磨上节目要表演什么了。"
+    },
+    {
+      "key": "evt.choice_variety_show.text@reserved",
+      "text": "一档综艺节目想请 {player} 当嘉宾。他一听就紧张：“我去了能说什么？”"
+    },
+    {
+      "key": "evt.choice_teammate_conflict.text@assertive",
+      "text": "{player} 和 {partner} 闹了矛盾，一个嗓门越来越大，一个气得不说话，一起来找你评理。"
+    },
+    {
+      "key": "evt.choice_teammate_conflict.text@gentle",
+      "text": "{player} 和 {partner} 闹了矛盾。吵到最后两人都委屈了，一起来找你评理。"
+    },
+    {
+      "key": "talk.frag.train",
+      "text": "练了 {n} 次{target}，能力 {gain}"
+    },
+    {
+      "key": "talk.frag.train@diligent",
+      "text": "又加练了 {n} 次{target}，能力 {gain}"
+    },
+    {
+      "key": "talk.frag.train@lazy",
+      "text": "被教练拎去练了 {n} 次{target}，能力 {gain}"
+    },
+    {
+      "key": "talk.frag.train@clever",
+      "text": "琢磨了 {n} 次{target}的思路，能力 {gain}"
+    },
+    {
+      "key": "talk.frag.specialty",
+      "text": "还练出了绝活「{spec}」！"
+    },
+    {
+      "key": "talk.frag.specialty@reserved",
+      "text": "顺便……练成了「{spec}」"
+    },
+    {
+      "key": "talk.frag.stream",
+      "text": "开播 {n} 场，收了 {money}"
+    },
+    {
+      "key": "talk.frag.stream@lively",
+      "text": "直播 {n} 场聊嗨了，收了 {money}"
+    },
+    {
+      "key": "talk.frag.stream@reserved",
+      "text": "安安静静播了 {n} 场，收了 {money}"
+    },
+    {
+      "key": "talk.frag.stream@pragmatic",
+      "text": "播了 {n} 场，到账 {money}，不亏"
+    },
+    {
+      "key": "talk.frag.business",
+      "text": "接了个商务，给俱乐部挣了 {money}"
+    },
+    {
+      "key": "talk.frag.business@slick",
+      "text": "把甲方哄得开开心心，给俱乐部挣了 {money}"
+    },
+    {
+      "key": "talk.frag.rest",
+      "text": "休息了 {n} 次"
+    },
+    {
+      "key": "talk.frag.rest@lazy",
+      "text": "终于能名正言顺地躺着了"
+    },
+    {
+      "key": "talk.frag.rest@diligent",
+      "text": "被逼着休息了 {n} 次，手有点痒"
+    },
+    {
+      "key": "talk.frag.idle",
+      "text": "这个赛段没安排我"
+    },
+    {
+      "key": "talk.frag.idle@diligent",
+      "text": "这个赛段没安排我，我就自己看了一堆录像"
+    },
+    {
+      "key": "talk.frag.idle@lazy",
+      "text": "这个赛段没安排我，美滋滋"
+    },
+    {
+      "key": "talk.feel.great",
+      "text": "心情超好！"
+    },
+    {
+      "key": "talk.feel.great@lively",
+      "text": "开心到想请全队喝奶茶！"
+    },
+    {
+      "key": "talk.feel.great@reserved",
+      "text": "……还不错。"
+    },
+    {
+      "key": "talk.feel.good",
+      "text": "感觉不错。"
+    },
+    {
+      "key": "talk.feel.good@pessimistic",
+      "text": "好像……还行？"
+    },
+    {
+      "key": "talk.feel.relaxed",
+      "text": "压力小多了，舒服。"
+    },
+    {
+      "key": "talk.feel.relaxed@lazy",
+      "text": "这种日子能再来十个吗。"
+    },
+    {
+      "key": "talk.feel.tired",
+      "text": "就是有点累。"
+    },
+    {
+      "key": "talk.feel.tired@fragile",
+      "text": "累得有点撑不住了……"
+    },
+    {
+      "key": "talk.feel.tired@resolute",
+      "text": "累是累，还能顶。"
+    },
+    {
+      "key": "talk.feel.down",
+      "text": "心情有点低落。"
+    },
+    {
+      "key": "talk.feel.down@pessimistic",
+      "text": "感觉什么都不顺……"
+    },
+    {
+      "key": "talk.feel.down@optimistic",
+      "text": "没事，下个赛段会好的。"
+    },
+    {
+      "key": "talk.feel.down@assertive",
+      "text": "烦死了，谁都别惹我。"
+    },
+    {
+      "key": "talk.evt.train_breakthrough",
+      "text": "练着练着突然开窍了！原来是这么回事，这一练顶两练。"
+    },
+    {
+      "key": "talk.evt.train_hot_hands",
+      "text": "今天手感好到离谱，练的那项肉眼可见地涨了。"
+    },
+    {
+      "key": "talk.evt.train_coach_praise",
+      "text": "教练当着全队夸我了，嘿嘿，练得更有劲了。"
+    },
+    {
+      "key": "talk.evt.train_scrim_crushed",
+      "text": "训练赛被对面按在地上打……复盘的时候我都不敢抬头。"
+    },
+    {
+      "key": "talk.evt.train_sore_wrist",
+      "text": "手腕有点疼，去做了理疗，这次只练了一半。"
+    },
+    {
+      "key": "talk.evt.train_pc_broken",
+      "text": "我电脑冒烟了！换了台新主机，训练也耽误了。"
+    },
+    {
+      "key": "talk.evt.stream_viral",
+      "text": "我直播的片段被剪成短视频火了！直播间一下挤满了人。"
+    },
+    {
+      "key": "talk.evt.stream_big_tipper",
+      "text": "有个大哥在我直播间连刷礼物，就留了四个字：好好打球。"
+    },
+    {
+      "key": "talk.evt.stream_fan_art",
+      "text": "粉丝给我画了张图，好帅，我能看一晚上。"
+    },
+    {
+      "key": "talk.evt.stream_slip",
+      "text": "直播说错话被截图了……评论区吵翻了，我先躲躲。"
+    },
+    {
+      "key": "talk.evt.stream_trolls",
+      "text": "一群黑粉来直播间刷屏，下播后我一句话都不想说。"
+    },
+    {
+      "key": "talk.evt.stream_platform_fine",
+      "text": "直播背景放了首没版权的歌，被平台罚款了，这场白播。"
+    },
+    {
+      "key": "talk.evt.rest_slept_well",
+      "text": "一觉睡到自然醒，整个人都轻了。"
+    },
+    {
+      "key": "talk.evt.rest_family_visit",
+      "text": "家里人带着家乡菜来看我了！"
+    },
+    {
+      "key": "talk.evt.rest_secret_ranked",
+      "text": "说好休息……但我就打了一把排位！好吧，打到了半夜。"
+    },
+    {
+      "key": "talk.evt.rest_food_poisoning",
+      "text": "吃了路边摊进医院了，谢谢俱乐部帮我出医药费……"
+    },
+    {
+      "key": "talk.evt.biz_ad_viral",
+      "text": "我拍的广告火了！走在路上都有人认出我。"
+    },
+    {
+      "key": "talk.evt.biz_bonus",
+      "text": "甲方说我表现太好，主动加了一半报酬！"
+    },
+    {
+      "key": "talk.evt.biz_exhausting_shoot",
+      "text": "广告拍了十几条才过，我现在只想瘫着。"
+    },
+    {
+      "key": "talk.evt.biz_contract_penalty",
+      "text": "拍摄迟到了两小时……违约金，我错了。"
+    },
+    {
+      "key": "talk.evt.state_breakdown",
+      "text": "我真的扛不住了，让我一个人待一会儿。"
+    },
+    {
+      "key": "talk.evt.state_breakthrough",
+      "text": "最近好像突然看懂了这个游戏，感觉天花板变高了。"
+    },
+    {
+      "key": "talk.evt.state_diligent_grind",
+      "text": "每天最后一个走，总算练出点新东西了。"
+    },
+    {
+      "key": "talk.evt.state_slump",
+      "text": "最近怎么打都不对劲，是不是我不行了……"
+    },
+    {
+      "key": "talk.evt.state_medical",
+      "text": "手腕查出腱鞘炎了，治疗费不便宜，对不起。"
+    },
+    {
+      "key": "talk.evt.trig_cp_split",
+      "text": "{partner}走了……那个座位空着，有点不习惯。"
+    },
+    {
+      "key": "talk.evt.stream_trolls@optimistic",
+      "text": "黑粉来刷屏？正好，节目效果拉满。……就是下播后有点闷。"
+    },
+    {
+      "key": "talk.evt.stream_trolls@assertive",
+      "text": "有黑粉来带节奏，我开麦怼了半小时！嘴仗赢了，心情输了。"
+    },
+    {
+      "key": "talk.evt.train_scrim_crushed@optimistic",
+      "text": "训练赛被打爆了，不过输给强队是好事，至少知道差在哪。"
+    },
+    {
+      "key": "talk.evt.rest_secret_ranked@diligent",
+      "text": "说好休息，可不练我浑身难受，就偷偷打了一天排位。"
+    },
+    {
+      "key": "talk.evt.state_breakdown@assertive",
+      "text": "别问了！我自己静静！"
+    },
+    {
+      "key": "talk.evt.choice_home_leave.opt0",
+      "text": "谢谢经理批假，我回家一趟，很快回来！"
+    },
+    {
+      "key": "talk.evt.choice_home_leave.opt1",
+      "text": "好吧，家里的事我打电话处理……"
+    },
+    {
+      "key": "talk.evt.choice_extra_stream.opt0",
+      "text": "加场带货直播，嗓子喊哑了，不过提成到手了。"
+    },
+    {
+      "key": "talk.evt.choice_extra_stream.opt1",
+      "text": "还好推掉了那场带货，我就想好好打比赛。"
+    },
+    {
+      "key": "talk.evt.choice_variety_show.opt0",
+      "text": "上综艺了！我在节目上表现得还行吧？"
+    },
+    {
+      "key": "talk.evt.choice_variety_show.opt1",
+      "text": "综艺没去，在基地多练了会儿，也挺好。"
+    },
+    {
+      "key": "talk.evt.state_pair_quarrel",
+      "text": "那波团战明明该你先上！"
+    },
+    {
+      "key": "talk.evt.state_pair_quarrel.reply",
+      "text": "你还好意思说？算了，不想理你。"
+    },
+    {
+      "key": "talk.evt.choice_teammate_conflict.opt0",
+      "text": "被经理各打五十大板……行吧，我认。"
+    },
+    {
+      "key": "talk.evt.choice_teammate_conflict.opt0.reply",
+      "text": "我也认。……下次你先开团，我跟。"
+    },
+    {
+      "key": "talk.evt.choice_teammate_conflict.opt1",
+      "text": "经理让我们自己解决，那就解决呗。"
+    },
+    {
+      "key": "talk.evt.choice_teammate_conflict.opt1.reply",
+      "text": "解决什么，我又没错。"
+    },
+    {
+      "key": "talk.evt.rel_cold_war",
+      "text": "……"
+    },
+    {
+      "key": "talk.evt.rel_cold_war.reply",
+      "text": "……（两人同时把头扭向了另一边）"
+    },
+    {
+      "key": "talk.evt.rel_blame",
+      "text": "复盘的时候你看回放，那波明明是你的。"
+    },
+    {
+      "key": "talk.evt.rel_blame.reply",
+      "text": "我的？你再看一遍，是谁先交的技能？"
+    },
+    {
+      "key": "talk.evt.rel_stream_diss",
+      "text": "我直播说的是“某些人”，可没点名啊。"
+    },
+    {
+      "key": "talk.evt.rel_stream_diss.reply",
+      "text": "巧了，我说的也是“某些人”。"
+    },
+    {
+      "key": "talk.evt.rel_rivals_to_friends",
+      "text": "以前的事……算了，以后一起打。"
+    },
+    {
+      "key": "talk.evt.rel_rivals_to_friends.reply",
+      "text": "早该这么说了，兄弟。"
+    },
+    {
+      "key": "talk.evt.rel_duo_queue",
+      "text": "和{partner}双排连胜十把，爽！"
+    },
+    {
+      "key": "talk.evt.rel_duo_queue.reply",
+      "text": "下次还带你飞。"
+    },
+    {
+      "key": "talk.evt.rel_heart_to_heart",
+      "text": "昨晚和{partner}在天台聊到天亮，心里松快多了。"
+    },
+    {
+      "key": "talk.evt.rel_heart_to_heart.reply",
+      "text": "有事就说，别一个人憋着。"
+    },
+    {
+      "key": "talk.evt.rel_cp_born_sweet",
+      "text": "网上那个超话……是在说我和{partner}吗？"
+    },
+    {
+      "key": "talk.evt.rel_cp_born_sweet.reply",
+      "text": "我也看到了……挺好的啊。"
+    },
+    {
+      "key": "talk.evt.rel_cp_born_rival",
+      "text": "粉丝说我和{partner}吵架的样子好嗑？？"
+    },
+    {
+      "key": "talk.evt.rel_cp_born_rival.reply",
+      "text": "离谱。……不过也不是不行。"
+    },
+    {
+      "key": "talk.evt.rel_cp_sugar",
+      "text": "我就在采访里随口提了一句{partner}，超话就炸了？"
+    },
+    {
+      "key": "talk.evt.rel_cp_sugar.reply",
+      "text": "你下次提我之前打个招呼。"
+    },
+    {
+      "key": "talk.evt.rel_cp_rivalry",
+      "text": "比赛时嘲讽{partner}两句，弹幕居然刷“好嗑”？"
+    },
+    {
+      "key": "talk.evt.rel_cp_rivalry.reply",
+      "text": "哼，下次我嘲讽回来。"
+    },
+    {
+      "key": "talk.evt.choice_cp_fanservice.opt0",
+      "text": "和{partner}一起直播营业了，粉丝好热情。"
+    },
+    {
+      "key": "talk.evt.choice_cp_fanservice.opt0.reply",
+      "text": "累是累，弹幕一直在刷我俩的名字。"
+    },
+    {
+      "key": "talk.evt.choice_cp_fanservice.opt1",
+      "text": "推掉了营业，我们是来打比赛的。"
+    },
+    {
+      "key": "talk.evt.choice_cp_fanservice.opt1.reply",
+      "text": "对，专心打比赛。"
+    },
+    {
+      "key": "talk.evt.choice_feud_mediate.opt0",
+      "text": "经理请我们吃了顿火锅……{partner}，那块肉给你。"
+    },
+    {
+      "key": "talk.evt.choice_feud_mediate.opt0.reply",
+      "text": "……谢了。这顿算我欠你的。"
+    },
+    {
+      "key": "talk.evt.choice_feud_mediate.opt1",
+      "text": "分开训练也好，眼不见心不烦。"
+    },
+    {
+      "key": "talk.evt.choice_feud_mediate.opt1.reply",
+      "text": "求之不得。"
+    },
+    {
+      "key": "talk.evt.choice_feud_mediate.opt2",
+      "text": "经理说不管我们……那就继续不说话吧。"
+    },
+    {
+      "key": "talk.evt.choice_feud_mediate.opt2.reply",
+      "text": "正合我意。"
+    },
+    {
+      "key": "talk.evt.trig_cp_collapse",
+      "text": "超话变成告别帖了……我们之间的事，不想多说。"
+    },
+    {
+      "key": "talk.evt.trig_cp_collapse.reply",
+      "text": "嗯。"
+    },
+    {
+      "key": "talk.evt.trig_cp_reconcile",
+      "text": "我和{partner}和好了！粉丝比我们还激动。"
+    },
+    {
+      "key": "talk.evt.trig_cp_reconcile.reply",
+      "text": "吵了这么久，累了。以后好好的。"
+    },
+    {
+      "key": "talk.react.praise",
+      "text": "可以啊{partner}，这赛段你最亮眼！"
+    },
+    {
+      "key": "talk.react.praise.2",
+      "text": "不愧是我兄弟。"
+    },
+    {
+      "key": "talk.react.comfort",
+      "text": "{partner}别难过，下个赛段我陪你练。"
+    },
+    {
+      "key": "talk.react.comfort.2",
+      "text": "没事，有我们在呢。"
+    },
+    {
+      "key": "talk.react.snipe",
+      "text": "运气好而已，有什么好得意的。"
+    },
+    {
+      "key": "talk.react.snipe.2",
+      "text": "呵，换我上我也行。"
+    },
+    {
+      "key": "talk.react.gloat",
+      "text": "早说了吧，就这？"
+    },
+    {
+      "key": "talk.react.gloat.2",
+      "text": "哟，这回不神了？"
+    },
+    {
+      "key": "talk.react.cp_praise",
+      "text": "{partner}今天好厉害！（CP 粉：啊啊啊啊）"
+    },
+    {
+      "key": "talk.react.cp_praise.2",
+      "text": "给{partner}比个心～"
+    },
+    {
+      "key": "talk.react.cp_comfort",
+      "text": "{partner}，晚上请你吃夜宵，别想了。"
+    },
+    {
+      "key": "talk.react.cp_comfort.2",
+      "text": "我在呢。"
+    },
+    {
+      "key": "talk.react.rival_good",
+      "text": "切，也就这赛段比我强一点点。"
+    },
+    {
+      "key": "talk.react.rival_good.2",
+      "text": "……下回合我一定超过你。"
+    },
+    {
+      "key": "talk.react.rival_bad",
+      "text": "哈哈哈哈{partner}你也有今天！……要不要我陪你练？"
+    },
+    {
+      "key": "talk.react.rival_bad.2",
+      "text": "活该。……算了，夜宵我请。"
+    },
+    {
+      "key": "talk.react.praise@gentle",
+      "text": "{partner}真的好棒，我都看在眼里。"
+    },
+    {
+      "key": "talk.react.praise@assertive",
+      "text": "行啊{partner}，总算没给我丢人。"
+    },
+    {
+      "key": "talk.react.snipe@slick",
+      "text": "哎呀恭喜恭喜，真是“厉害”呢。"
+    },
+    {
+      "key": "talk.react.comfort@honest",
+      "text": "我不太会安慰人……反正你别难过。"
+    },
+    {
+      "key": "talk.react.gloat@gentle",
+      "text": "……其实我也不是想看你笑话。"
     }
   ]
 }

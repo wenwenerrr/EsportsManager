@@ -79,7 +79,7 @@ namespace EsportsManager.Teams
     /// <example><code>var team = new Team(teamCfg, playerCfg, rng, 1000000);
     /// team.AddPlayer(p); team.SetStarter("mid", p);
     /// var report = team.SettleSegment(new SegmentInput { SegmentsPerYear = 12, MatchResults = new[] { true } });</code></example>
-    public sealed class Team
+    public sealed partial class Team
     {
         private readonly TeamConfig _config;
         private readonly PlayerConfig _players;
@@ -147,7 +147,8 @@ namespace EsportsManager.Teams
 
         /// <summary>
         /// Removes a player from the roster; if he is a starter his slot becomes empty.
-        /// Pair familiarity is kept (and decays). Throws when he is not on the roster.
+        /// Pair familiarity is kept (and decays); his relationships are removed and a CP leaves a <see cref="CpSplit"/> for the partner
+        /// (relationships.md 3.2). Throws when he is not on the roster.
         /// </summary>
         public void RemovePlayer(Player player)
         {
@@ -157,6 +158,7 @@ namespace EsportsManager.Teams
             string lane = LaneOf(player);
             if (lane != null) _starters.Remove(lane);
             _roster.RemoveAt(idx);
+            ForgetRelationships(player);
         }
 
         /// <summary>True when a player with the same Id is on the roster.</summary>
@@ -379,6 +381,7 @@ namespace EsportsManager.Teams
         ///    + f_seg x pair multiplier + f_win x wins-this-segment (or, when <see cref="SegmentInput.WinningLineups"/> is set,
         ///    + f_win per won series to every pair that played it together); every other recorded pair decays by f_decay;
         ///    clamp [0, F_max].
+        ///    Then relationships (relationships.md F2, F3): starter pairs + d_compat x H, + d_win per win with the same rule as f_win.
         /// 4. Club popularity then player popularity are BOTH computed from the pre-update popularity values, then applied.
         ///    Random draws: club first, then every rostered player in roster order, one R(r) each.
         ///    dClub = beta x (E_club - Club) x R(0.1); dPop = alpha x (E - Pop) x R(0.15); all clamped 0-100.
@@ -418,6 +421,7 @@ namespace EsportsManager.Teams
             foreach (var kv in gains) StoreF(kv.Key, GetFamiliarity(kv.Key.Lo, kv.Key.Hi) + kv.Value);
             foreach (var key in new List<PairKey>(_familiarity.Keys))
                 if (!together.Contains(key)) StoreF(key, _familiarity[key] - fc.decay);
+            SettleRelationships(starters, wins, input.WinningLineups); // relationships.md F2, F3
 
             // 4. popularity (all deltas from old values, applied together)
             var cp = _config.clubPopularity;
@@ -483,6 +487,7 @@ namespace EsportsManager.Teams
             var gains = new Dictionary<PairKey, float>();
             AccumulateWinGains(winningLineups, gains, new HashSet<PairKey>());
             foreach (var kv in gains) StoreF(kv.Key, GetFamiliarity(kv.Key.Lo, kv.Key.Hi) + kv.Value);
+            AddWinRelationships(winningLineups); // relationships.md F3
         }
 
         /// <summary>

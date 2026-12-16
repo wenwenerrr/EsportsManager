@@ -53,6 +53,10 @@ namespace EsportsManager.UI
                     return new EffectPhrase(UiStrings.F(UiStrings.EffSponsorChance, SignedPercent(v)), Sign(v));
                 case EffectType.VoidAction: return new EffectPhrase(UiStrings.EffVoidAction, -1);
                 case EffectType.OnLeave: return new EffectPhrase(UiStrings.EffOnLeave, 0);
+                case EffectType.Relationship: return new EffectPhrase(UiStrings.F(UiStrings.EffRelationship, FamiliarityPrefix(e, pairSubject), Signed(v)), Sign(v));
+                case EffectType.CpSet:
+                    return e.Value >= 1.5f ? new EffectPhrase(UiStrings.EffCpRival, 1) : e.Value >= 0.5f ? new EffectPhrase(UiStrings.EffCpSweet, 1)
+                        : new EffectPhrase(UiStrings.EffCpEnd, -1);
                 default: return new EffectPhrase(UiStrings.EffNone, 0);
             }
         }
@@ -121,7 +125,7 @@ namespace EsportsManager.UI
             {
                 case EffectType.Mood: case EffectType.Stress: case EffectType.PlayerPopularity:
                     return n > 1 ? e.Applied / n : e.Applied;
-                case EffectType.Familiarity:
+                case EffectType.Familiarity: case EffectType.Relationship:
                     int pairs = PairCount(e.Target, n);
                     return pairs > 1 ? e.Applied / pairs : e.Applied;
                 case EffectType.ClubPopularity: case EffectType.Funds: case EffectType.SponsorChanceAdd:

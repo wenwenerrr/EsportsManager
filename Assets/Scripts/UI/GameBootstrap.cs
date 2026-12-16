@@ -18,15 +18,17 @@ namespace EsportsManager.UI
         [SerializeField] private TextAsset eventConfig;
         [SerializeField] private TextAsset eventText;
         [SerializeField] private TextAsset leagueConfig;
+        [SerializeField] private TextAsset appearanceConfig;
 
         private GameSession _session;
         private GameUi _ui;
 
         /// <summary>Assigns the config assets (used by the editor setup script).</summary>
-        public void SetConfigs(TextAsset player, TextAsset team, TextAsset segment, TextAsset match, TextAsset events, TextAsset texts, TextAsset league)
+        public void SetConfigs(TextAsset player, TextAsset team, TextAsset segment, TextAsset match, TextAsset events, TextAsset texts, TextAsset league,
+            TextAsset appearance)
         {
             playerConfig = player; teamConfig = team; segmentConfig = segment; matchConfig = match; eventConfig = events; eventText = texts;
-            leagueConfig = league;
+            leagueConfig = league; appearanceConfig = appearance;
         }
 
         // Unattended screenshot runs launch the player without focus; macOS pauses an unfocused player unless this is set.
@@ -60,6 +62,8 @@ namespace EsportsManager.UI
             _session = args.ForceOffer || args.Demo == DemoState.Offer
                 ? GameSession.FromJsonWithOffer(playerConfig.text, teamConfig.text, segmentConfig.text, match, events, league, seed)
                 : make(seed);
+            if (appearanceConfig != null) _session.SetAppearanceConfig(EsportsManager.Avatars.AppearanceConfig.FromJson(appearanceConfig.text));
+            else Debug.LogWarning("GameBootstrap: no appearance_config assigned; re-run SceneSetup. Playing without portraits.");
             if (eventText != null)
             {
                 _session.EventTexts = EsportsManager.Events.EventTextTable.FromJson(eventText.text);
@@ -156,6 +160,34 @@ namespace EsportsManager.UI
                     RunEventDemo(args.Demo);
                     break;
                 case DemoState.Standings: _ui.OpenStandings(); break;
+                case DemoState.Surgery:
+                    foreach (var p in _session.Team.Roster)
+                        if (p.Age >= 18)
+                        {
+                            _ui.OpenSurgery(p.Id);
+                            _ui.StepSurgerySlot(EsportsManager.Avatars.AppearanceSlots.Eyes, +1);
+                            _ui.StepSurgerySlot(EsportsManager.Avatars.AppearanceSlots.Hair, +1);
+                            break;
+                        }
+                    break;
+                case DemoState.Kit:
+                    _ui.OpenKit();
+                    _ui.SetKitField(0, "racing");
+                    break;
+                case DemoState.Relations:
+                {
+                    // Demo only: move a few relationships so every tier and both CP kinds are on screen.
+                    var t = _session.Team; var r = t.Roster;
+                    if (r.Count >= 5)
+                    {
+                        t.AddRelationship(r[0], r[1], 75f - t.GetRelationship(r[0], r[1])); t.SetCp(r[0], r[1], EsportsManager.Teams.CpKind.Sweet);
+                        t.AddRelationship(r[2], r[3], -70f - t.GetRelationship(r[2], r[3])); t.SetCp(r[2], r[3], EsportsManager.Teams.CpKind.Rival);
+                        t.AddRelationship(r[1], r[4], 38f - t.GetRelationship(r[1], r[4]));
+                        t.AddRelationship(r[0], r[3], -32f - t.GetRelationship(r[0], r[3]));
+                    }
+                    _ui.OpenRelations();
+                    break;
+                }
                 case DemoState.News: _ui.OpenStandings(); break;
                 case DemoState.Opponent: RunEventDemo(DemoState.EventPrep); break;
                 case DemoState.XferRetire:

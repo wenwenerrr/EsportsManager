@@ -60,6 +60,13 @@ namespace EsportsManager.Teams
                     baseIncome = dto.livestream.base_income, incomePerPopularity = dto.livestream.income_per_popularity,
                     secondStreamFactor = dto.livestream.second_stream_factor,
                 },
+                relationship = new RelationshipConfig
+                {
+                    r0Scale = dto.relationship.r0_scale, r0Jitter = dto.relationship.r0_jitter,
+                    dCompat = dto.relationship.d_compat, dWin = dto.relationship.d_win,
+                    feud = dto.relationship.tier_feud, bad = dto.relationship.tier_bad,
+                    good = dto.relationship.tier_good, best = dto.relationship.tier_best,
+                },
             };
             cfg.Validate();
             return cfg;
@@ -81,6 +88,11 @@ namespace EsportsManager.Teams
         }
         [Serializable] private class ResultsDto { public int window; public float default_win_rate; }
         [Serializable] private class LivestreamDto { public int base_income; public float income_per_popularity; public float second_stream_factor; }
+        [Serializable] private class RelationshipDto
+        {
+            public float r0_scale; public int r0_jitter; public float d_compat; public float d_win;
+            public float tier_feud; public float tier_bad; public float tier_good; public float tier_best;
+        }
         [Serializable] private class ConfigDto
         {
             public LaneWeightDto[] lane_weights;
@@ -90,6 +102,7 @@ namespace EsportsManager.Teams
             public ClubPopularityDto club_popularity;
             public ResultsDto results;
             public LivestreamDto livestream;
+            public RelationshipDto relationship;
         }
     }
 }

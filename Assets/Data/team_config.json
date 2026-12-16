@@ -45,5 +45,15 @@
         "base_income": 7500,
         "income_per_popularity": 60,
         "second_stream_factor": 0.5
+    },
+    "relationship": {
+        "r0_scale": 40,
+        "r0_jitter": 10,
+        "d_compat": 6,
+        "d_win": 1,
+        "tier_feud": -60,
+        "tier_bad": -20,
+        "tier_good": 20,
+        "tier_best": 60
     }
 }

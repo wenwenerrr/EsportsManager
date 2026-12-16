@@ -90,6 +90,11 @@ namespace EsportsManager.Players
 
         /// <summary>Looks, clamped 0-100.</summary>
         public float Looks { get => _looks; set => _looks = Clamp(value); }
+        /// <summary>
+        /// Pixel portrait parts (design/gdd/appearance.md); null until first needed, then generated to match <see cref="Looks"/>
+        /// (GameSession.AppearanceOf). Changed only by surgery.
+        /// </summary>
+        public EsportsManager.Avatars.Appearance Appearance { get; set; }
         /// <summary>Popularity, clamped 0-100.</summary>
         public float Popularity { get => _popularity; set => _popularity = Clamp(value); }
         /// <summary>Mood, clamped 0-100.</summary>

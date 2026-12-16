@@ -28,7 +28,7 @@ namespace EsportsManager.UI
             overlay.name = "training-popup";
             overlay.style.position = Position.Absolute;
             overlay.style.left = overlay.style.top = overlay.style.right = overlay.style.bottom = 0;
-            overlay.style.backgroundColor = new Color(0f, 0f, 0f, 0.6f);
+            overlay.style.backgroundColor = UiKit.Overlay;
             overlay.style.alignItems = Align.Center; overlay.style.justifyContent = Justify.Center;
 
             var box = UiKit.Block(UiKit.Panel, 8);

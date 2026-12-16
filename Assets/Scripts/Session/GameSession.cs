@@ -191,7 +191,7 @@ namespace EsportsManager.Session
     /// <see cref="SegmentRunner"/>, owns the draft <see cref="SegmentPlan"/> and exposes view data. It contains no
     /// formulas; it forwards to the runner. Deterministic for a fixed seed.
     /// </summary>
-    public sealed class GameSession
+    public sealed partial class GameSession
     {
         /// <summary>Default demo seed.</summary>
         public const int DefaultSeed = 20260101;

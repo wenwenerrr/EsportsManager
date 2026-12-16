@@ -37,8 +37,9 @@ namespace EsportsManager.Segments
     /// action events for every point (order: assignments in plan order, accepted offers in plan order, sponsor points) and
     /// feeds their modifiers into training / sponsorship / business / stress (rest) / livestream income; after mood and stress
     /// it applies choice answers (unanswered = the default option), then the action events' mood / stress / potential, then
-    /// rolls and applies state events; funds effects go into SegmentInput as event income / expenses; popularity, club
-    /// popularity and familiarity effects are applied after Team.SettleSegment.</para>
+    /// rolls and applies state events, then relation events; funds effects go into SegmentInput as event income / expenses;
+    /// popularity, club popularity, familiarity and relationship effects are applied after Team.SettleSegment, then the trigger
+    /// events (CP checks, relationships.md 3.4) run and apply, and the team's pending CP splits are cleared.</para>
     /// <para>DECISIONS: sponsorship contracts live here, not in Team (Team has no place for them); a contract won this
     /// segment pays from this segment on (N segments including this one); legacy context MatchResults (tests only) stress the
     /// starters and give the team's win/loss sign to every rostered player (unchanged Story 003 behaviour).
@@ -545,6 +546,9 @@ namespace EsportsManager.Segments
                 var states = _events.RollStateEvents(_team);
                 foreach (var ev in states) EventApplier.ApplyPersonal(ev, _team);
                 occurrences.AddRange(states);
+                var relations = _events.RollRelationEvents(_team); // relationships.md 3.3
+                foreach (var ev in relations) EventApplier.ApplyPersonal(ev, _team);
+                occurrences.AddRange(relations);
             }
             long eventIn = 0, eventOut = 0;
             foreach (var ev in occurrences)
@@ -606,6 +610,14 @@ namespace EsportsManager.Segments
             foreach (var c in _contracts) c.SegmentsRemaining--;
             _contracts.RemoveAll(c => c.SegmentsRemaining <= 0);
             foreach (var ev in occurrences) EventApplier.ApplyAfterSettle(ev, _team);
+            if (_events != null)
+            {
+                // relationships.md 3.4: fixed CP checks after the relationships moved; no funds effects (validated)
+                var triggers = _events.RunTriggers(_team);
+                foreach (var ev in triggers) { EventApplier.ApplyPersonal(ev, _team); EventApplier.ApplyAfterSettle(ev, _team); }
+                occurrences.AddRange(triggers);
+            }
+            _team.ClearCpSplits();
 
             // ---- 8. growth.md F4: specialty check of every rostered player at segment end (after training, focus and events)
             if (_growth != null)

@@ -1,20 +1,30 @@
 using System.Collections.Generic;
-using EsportsManager.Segments;
+using EsportsManager.Events;
 using EsportsManager.Session;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace EsportsManager.UI
 {
-    /// <summary>Settlement panel after a segment: team changes, money lines, sponsorship, offers, per-player changes.</summary>
+    /// <summary>
+    /// Settlement after a segment (2026-11-19 user decision, prototypes/summary-bill): on the left the players report in speech
+    /// bubbles (<see cref="SummaryChat"/>), on the right the club's bill (<see cref="SummaryBill"/>) and the team changes. All
+    /// bubbles are shown at once with a short pop-in animation, played once per result.
+    /// </summary>
     public static class SummaryScreen
     {
+        private static readonly Color Paper = new Color32(255, 253, 246, 255);
+        private const float SideWidth = 440f;
+        private static SegmentResult _animated;
+
         /// <summary>Builds the panel into ui.Root from <see cref="GameSession.LastResult"/>.</summary>
         public static void Build(GameUi ui, VisualElement root)
         {
             var s = ui.Session;
             var r = s.LastResult;
             var sum = r.Summary;
+            bool animate = !ReferenceEquals(_animated, r);
+            _animated = r;
             root.style.flexDirection = FlexDirection.Column;
             root.style.backgroundColor = UiKit.Background;
             UiKit.Pad(root, 8);
@@ -32,237 +42,364 @@ namespace EsportsManager.UI
             title.Add(next);
             root.Add(title);
 
-            // Both columns scroll inside the window instead of overflowing it (many events / sponsor lines).
             var body = new VisualElement();
             body.style.flexDirection = FlexDirection.Row; body.style.flexGrow = 1; body.style.flexShrink = 1; body.style.flexBasis = 0; body.style.minHeight = 0;
             root.Add(body);
+            body.Add(BuildChat(ui, r, animate));
 
-            var leftScroll = new ScrollView(ScrollViewMode.Vertical);
-            leftScroll.name = "summary-left";
-            leftScroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
-            leftScroll.style.width = 430; leftScroll.style.flexShrink = 0; leftScroll.style.marginRight = 8;
-            body.Add(leftScroll);
-            var left = leftScroll.contentContainer;
-            var team = Section(left, UiStrings.TeamChanges);
-            Change(team, UiStrings.Funds, UiKit.Yuan(r.FundsBefore), UiKit.Yuan(r.FundsAfter), UiKit.YuanDelta(r.FundsAfter - r.FundsBefore), r.FundsAfter - r.FundsBefore);
-            Change(team, UiStrings.Popularity, UiKit.F1(r.PopularityBefore), UiKit.F1(r.PopularityAfter), UiKit.Delta(r.PopularityAfter - r.PopularityBefore), r.PopularityAfter - r.PopularityBefore);
-            Change(team, UiStrings.Chemistry, UiKit.F1(r.ChemistryBefore), UiKit.F1(r.ChemistryAfter), UiKit.Delta(r.ChemistryAfter - r.ChemistryBefore), r.ChemistryAfter - r.ChemistryBefore);
-            // 实力 as three phase values (user decision 2026-10-28; match pre-match estimate incl. specialty hooks).
+            var side = new ScrollView(ScrollViewMode.Vertical);
+            side.name = "summary-side";
+            side.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            side.style.width = SideWidth; side.style.flexShrink = 0; side.style.marginLeft = 12;
+            side.Add(BuildBill(ui, r, animate));
+            side.Add(BuildTeam(ui, r));
+            body.Add(side);
+        }
+
+        // ------------------------------------------------------------ chat
+
+        private static VisualElement BuildChat(GameUi ui, SegmentResult r, bool animate)
+        {
+            var s = ui.Session;
+            var panel = UiKit.Block(UiKit.Panel, 0);
+            panel.name = "summary-chat";
+            UiKit.Pad(panel, 12);
+            panel.style.flexGrow = 1; panel.style.flexShrink = 1; panel.style.minWidth = 0; panel.style.minHeight = 0;
+            var head = UiKit.Lbl(UiStrings.ChatTitle, 15, UiKit.Accent, true); head.style.marginBottom = 6;
+            panel.Add(head);
+
+            var scroll = new ScrollView(ScrollViewMode.Vertical);
+            scroll.name = "chat-scroll";
+            scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            scroll.style.flexGrow = 1; scroll.style.flexShrink = 1; scroll.style.flexBasis = 0; scroll.style.minHeight = 0;
+            panel.Add(scroll);
+
+            var bubbles = SummaryChat.Build(s, r);
+            if (bubbles.Count == 0) scroll.Add(UiKit.Lbl(UiStrings.ChatEmpty, 13, UiKit.TextDim));
+            for (int i = 0; i < bubbles.Count; i++)
+            {
+                var row = Bubble(s, bubbles[i]);
+                row.name = "bubble-" + i;
+                if (animate) PopIn(row, i);
+                scroll.Add(row);
+            }
+            return panel;
+        }
+
+        private static VisualElement Bubble(GameSession s, ChatBubble b)
+        {
+            var p = s.RosterPlayer(b.SpeakerId);
+            var row = new VisualElement();
+            row.style.flexDirection = FlexDirection.Row; row.style.alignItems = Align.FlexStart; row.style.flexShrink = 0;
+            row.style.marginBottom = b.Continuation ? 4 : 8;
+            if (b.Reply) row.style.marginLeft = 58;
+            if (b.Continuation) row.style.marginTop = -4;
+
+            var face = b.Continuation ? null : Portraits.Of(s, p, 2);
+            var slot = new VisualElement();
+            slot.style.width = 48; slot.style.flexShrink = 0;
+            if (face != null) { UiKit.Frame(face, 2); slot.Add(face); }
+            row.Add(slot);
+
+            var box = new VisualElement();
+            box.name = "bubble";
+            box.style.position = Position.Relative;
+            box.style.marginLeft = 14; box.style.flexShrink = 1; box.style.minWidth = 0; box.style.maxWidth = 640;
+            box.style.backgroundColor = Color.white;
+            UiKit.Frame(box, 2);
+            box.style.paddingLeft = box.style.paddingRight = 10; box.style.paddingTop = 6; box.style.paddingBottom = 6;
+            if (!b.Continuation) box.Add(Tail());
+
+            if (!b.Continuation)
+            {
+                var who = UiKit.Row(18);
+                who.Add(UiKit.Lbl(p != null ? p.Name : "", 12, UiKit.Text, true));
+                if (p != null)
+                {
+                    var card = s.ToCard(p);
+                    var meta = UiKit.Lbl(card.LaneName + UiStrings.TraitSeparator + string.Join(UiStrings.TraitSeparator, card.TraitNames), 11, UiKit.TextDim);
+                    meta.style.marginLeft = 6; who.Add(meta);
+                }
+                if (b.EventTitle != null) who.Add(EventTag(b));
+                box.Add(who);
+            }
+            else if (b.EventTitle != null) { var who = UiKit.Row(18); who.Add(EventTag(b)); box.Add(who); }
+
+            var text = ChoicePopup.Wrap(UiKit.Lbl(b.Text.Replace(' ', ' '), 14, UiKit.Text));
+            text.name = "bubble-text";
+            text.style.marginTop = 1;
+            box.Add(text);
+            if (b.Chips.Count > 0)
+            {
+                var chips = new VisualElement();
+                chips.style.flexDirection = FlexDirection.Row; chips.style.flexWrap = Wrap.Wrap; chips.style.marginTop = 3;
+                foreach (var c in b.Chips)
+                {
+                    var l = UiKit.Lbl(c.Text, 12, ChoicePopup.SentimentColor(c.Sentiment), c.Sentiment != 0);
+                    l.style.backgroundColor = UiKit.PanelLight;
+                    l.style.paddingLeft = l.style.paddingRight = 5; l.style.marginRight = 6; l.style.marginTop = 2;
+                    chips.Add(l);
+                }
+                box.Add(chips);
+            }
+            row.Add(box);
+            return row;
+        }
+
+        private static VisualElement EventTag(ChatBubble b)
+        {
+            var tag = UiKit.Block(b.Tone == EventTone.Bad ? UiKit.Bad : b.Tone == EventTone.Good ? UiKit.Primary : UiKit.Confirm, 0);
+            tag.name = "event-tag";
+            tag.style.marginLeft = 6; tag.style.paddingLeft = tag.style.paddingRight = 5; tag.style.justifyContent = Justify.Center;
+            UiKit.Frame(tag, 1);
+            tag.Add(UiKit.Lbl(b.EventTitle, 11, UiKit.Text, true));
+            return tag;
+        }
+
+        // The little speech-bubble tail pointing at the avatar: a white square turned 45 degrees with two ink edges.
+        private static VisualElement Tail()
+        {
+            var t = new VisualElement();
+            t.style.position = Position.Absolute; t.style.left = -8; t.style.top = 14; t.style.width = 10; t.style.height = 10;
+            t.style.backgroundColor = Color.white;
+            t.style.borderLeftWidth = 2; t.style.borderBottomWidth = 2;
+            t.style.borderLeftColor = t.style.borderBottomColor = UiKit.Ink;
+            t.style.rotate = new Rotate(new Angle(45f, AngleUnit.Degree));
+            t.pickingMode = PickingMode.Ignore;
+            return t;
+        }
+
+        // Fade and slide in, all bubbles together with a tiny stagger.
+        private static void PopIn(VisualElement e, int index)
+        {
+            e.style.opacity = 0f;
+            e.style.translate = new Translate(-16f, 0f);
+            e.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("opacity"), new StylePropertyName("translate") };
+            var dur = new TimeValue(0.3f, TimeUnit.Second);
+            e.style.transitionDuration = new List<TimeValue> { dur, dur };
+            var delay = new TimeValue(Mathf.Min(index, 12) * 0.04f, TimeUnit.Second);
+            e.style.transitionDelay = new List<TimeValue> { delay, delay };
+            e.style.transitionTimingFunction = new List<EasingFunction> { new EasingFunction(EasingMode.EaseOut), new EasingFunction(EasingMode.EaseOutBack) };
+            e.schedule.Execute(() => { e.style.opacity = 1f; e.style.translate = new Translate(0f, 0f); }).StartingIn(30);
+        }
+
+        // ------------------------------------------------------------ bill
+
+        private static VisualElement BuildBill(GameUi ui, SegmentResult r, bool animate)
+        {
+            var s = ui.Session;
+            var bill = SummaryBill.Build(r, s.PlayerName, (e, key) => ui.EventText(key, e.PlayerId, e.PartnerId), s.Team.Roster.Count);
+            var col = new VisualElement();
+            col.name = "bill";
+            col.style.flexShrink = 0; col.style.marginBottom = 10;
+            col.Add(Edge(true));
+
+            var paper = new VisualElement();
+            paper.style.backgroundColor = Paper; paper.style.position = Position.Relative;
+            paper.style.borderLeftWidth = paper.style.borderRightWidth = 3; paper.style.borderLeftColor = paper.style.borderRightColor = UiKit.Ink;
+            paper.style.paddingLeft = paper.style.paddingRight = 18; paper.style.paddingTop = 6; paper.style.paddingBottom = 8;
+            col.Add(paper);
+
+            var t1 = UiKit.Lbl(string.Format(UiStrings.BillTitleFormat, s.Team.Name, r.SegmentNumber), 15, UiKit.Text, true);
+            t1.style.unityTextAlign = TextAnchor.MiddleCenter; paper.Add(t1);
+            int year = s.Season != null ? s.Season.Year : 1;
+            var t2 = UiKit.Lbl(string.Format(UiStrings.BillSubFormat, year, (year - 1) * s.SegmentsPerYear + r.SegmentNumber), 11, UiKit.TextDim);
+            t2.style.unityTextAlign = TextAnchor.MiddleCenter; t2.style.marginBottom = 4; paper.Add(t2);
+
+            paper.Add(SectionLabel(UiStrings.BillIncome));
+            foreach (var l in bill.Lines) if (l.Kind == BillLineKind.Income) AddLine(paper, l);
+            paper.Add(SectionLabel(UiStrings.BillExpense));
+            foreach (var l in bill.Lines) if (l.Kind == BillLineKind.Expense) AddLine(paper, l);
+            paper.Add(Dashes());
+            paper.Add(Leader(UiStrings.Income, "", UiKit.YuanDelta(bill.IncomeTotal), UiKit.Good, 13, false));
+            paper.Add(Leader(UiStrings.Expenses, "", UiKit.Yuan(-bill.ExpenseTotal), UiKit.Bad, 13, false));
+            var net = Leader(UiStrings.BillNet, "", UiKit.YuanDelta(bill.Net), bill.Net >= 0 ? UiKit.Good : UiKit.Bad, 15, true);
+            net.name = "bill-net";
+            paper.Add(net);
+            paper.Add(Dashes());
+            paper.Add(Leader(UiStrings.Funds, "", UiKit.N0(bill.FundsBefore) + " → " + UiKit.N0(bill.FundsAfter), UiKit.Text, 13, false));
+            foreach (var m in bill.Remarks)
+            {
+                var l = ChoicePopup.Wrap(UiKit.Lbl(m, 11, UiKit.TextDim));
+                l.style.marginTop = 2; paper.Add(l);
+            }
+            paper.Add(Stamp(bill.Net >= 0, animate));
+            col.Add(Edge(false));
+            return col;
+        }
+
+        private static void AddLine(VisualElement parent, BillLine l)
+        {
+            bool income = l.Kind == BillLineKind.Income;
+            parent.Add(Leader(l.Label, l.Who, income ? UiKit.YuanDelta(l.Amount) : UiKit.Yuan(-l.Amount),
+                l.Amount == 0 ? UiKit.TextDim : income ? UiKit.Good : UiKit.Bad, 13, false));
+            if (l.Note.Length > 0)
+            {
+                var n = ChoicePopup.Wrap(UiKit.Lbl(l.Note, 11, UiKit.TextDim));
+                n.style.marginLeft = 12; parent.Add(n);
+            }
+        }
+
+        // label  who ·········· value
+        private static VisualElement Leader(string label, string who, string value, Color color, int size, bool bold)
+        {
+            var row = UiKit.Row(size + 8);
+            row.Add(UiKit.Lbl(label, size, UiKit.Text, bold));
+            if (!string.IsNullOrEmpty(who))
+            {
+                var w = UiKit.Ellipsis(UiKit.Lbl(who, 11, UiKit.TextDim));
+                w.style.marginLeft = 6; w.style.flexShrink = 1; w.style.maxWidth = 150;
+                row.Add(w);
+            }
+            var dots = UiKit.Lbl(new string('·', 80), 12, new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.35f));
+            dots.style.flexGrow = 1; dots.style.flexShrink = 1; dots.style.minWidth = 12; dots.style.overflow = Overflow.Hidden;
+            dots.style.whiteSpace = WhiteSpace.NoWrap; dots.style.marginLeft = 6; dots.style.marginRight = 6;
+            row.Add(dots);
+            var v = UiKit.Lbl(value, size, color, true);
+            v.style.flexShrink = 0;
+            row.Add(v);
+            return row;
+        }
+
+        private static Label SectionLabel(string text)
+        {
+            var l = UiKit.Lbl(text, 12, UiKit.TextDim, true);
+            l.style.marginTop = 6;
+            return l;
+        }
+
+        private static VisualElement Dashes()
+        {
+            var d = new VisualElement();
+            d.style.flexDirection = FlexDirection.Row; d.style.marginTop = 6; d.style.marginBottom = 6; d.style.height = 2; d.style.overflow = Overflow.Hidden;
+            for (int i = 0; i < 40; i++)
+            {
+                var seg = new VisualElement();
+                seg.style.width = 6; seg.style.height = 2; seg.style.marginRight = 4; seg.style.flexShrink = 0;
+                seg.style.backgroundColor = UiKit.Ink;
+                d.Add(seg);
+            }
+            return d;
+        }
+
+        // Torn-paper edge: paper-coloured teeth with an ink outline.
+        private static VisualElement Edge(bool top)
+        {
+            var e = new VisualElement();
+            e.style.height = 9; e.style.flexShrink = 0;
+            e.generateVisualContent += ctx =>
+            {
+                float w = e.contentRect.width, h = e.contentRect.height;
+                if (w <= 0f) return;
+                var p = ctx.painter2D;
+                const float step = 12f;
+                float baseY = top ? h : 0f, tipY = top ? 1.5f : h - 1.5f;
+                p.fillColor = Paper;
+                p.BeginPath();
+                p.MoveTo(new Vector2(0f, baseY));
+                for (float x = 0f; x < w; x += step)
+                {
+                    p.LineTo(new Vector2(Mathf.Min(x + step / 2f, w), tipY));
+                    p.LineTo(new Vector2(Mathf.Min(x + step, w), baseY));
+                }
+                p.ClosePath();
+                p.Fill();
+                p.strokeColor = UiKit.Ink; p.lineWidth = 2.5f;
+                p.BeginPath();
+                p.MoveTo(new Vector2(1.5f, baseY));
+                for (float x = 0f; x < w; x += step)
+                {
+                    p.LineTo(new Vector2(Mathf.Min(x + step / 2f, w - 1.5f), tipY));
+                    p.LineTo(new Vector2(Mathf.Min(x + step, w - 1.5f), baseY));
+                }
+                p.Stroke();
+            };
+            return e;
+        }
+
+        private static VisualElement Stamp(bool profit, bool animate)
+        {
+            var c = profit ? UiKit.Good : UiKit.Bad;
+            var st = new VisualElement();
+            st.name = profit ? "stamp-profit" : "stamp-loss";
+            st.pickingMode = PickingMode.Ignore;
+            st.style.alignSelf = Align.FlexEnd; st.style.marginTop = 6; st.style.marginRight = 6;
+            st.style.borderTopWidth = st.style.borderBottomWidth = st.style.borderLeftWidth = st.style.borderRightWidth = 3;
+            st.style.borderTopColor = st.style.borderBottomColor = st.style.borderLeftColor = st.style.borderRightColor = c;
+            st.style.paddingLeft = st.style.paddingRight = 8;
+            st.style.rotate = new Rotate(new Angle(-14f, AngleUnit.Degree));
+            st.style.opacity = 0.85f;
+            st.Add(UiKit.Lbl(profit ? UiStrings.StampProfit : UiStrings.StampLoss, 20, c, true));
+            if (animate)
+            {
+                st.style.scale = new Scale(new Vector3(1.8f, 1.8f, 1f));
+                st.style.opacity = 0f;
+                st.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("scale"), new StylePropertyName("opacity") };
+                var dur = new TimeValue(0.22f, TimeUnit.Second);
+                st.style.transitionDuration = new List<TimeValue> { dur, dur };
+                var delay = new TimeValue(0.35f, TimeUnit.Second);
+                st.style.transitionDelay = new List<TimeValue> { delay, delay };
+                st.schedule.Execute(() => { st.style.scale = new Scale(Vector3.one); st.style.opacity = 0.85f; }).StartingIn(30);
+            }
+            return st;
+        }
+
+        // ------------------------------------------------------------ team changes
+
+        private static VisualElement BuildTeam(GameUi ui, SegmentResult r)
+        {
+            var s = ui.Session;
+            var sec = UiKit.Block(UiKit.Panel, 0);
+            sec.name = "team-changes";
+            UiKit.Pad(sec, 10); sec.style.flexShrink = 0;
+            var t = UiKit.Lbl(UiStrings.TeamChanges, 15, UiKit.Accent, true); t.style.marginBottom = 4;
+            sec.Add(t);
+            Change(sec, UiStrings.Popularity, UiKit.F1(r.PopularityBefore), UiKit.F1(r.PopularityAfter), r.PopularityAfter - r.PopularityBefore);
+            Change(sec, UiStrings.Chemistry, UiKit.F1(r.ChemistryBefore), UiKit.F1(r.ChemistryAfter), r.ChemistryAfter - r.ChemistryBefore);
             for (int k = 0; k < 3; k++)
             {
                 var b = r.PhaseStrengthBefore; var a = r.PhaseStrengthAfter;
                 string label = UiStrings.Strength + UiStrings.GrowthPhaseName(k);
-                if (b == null || a == null) Change(team, label, UiStrings.NoValue, a != null ? UiKit.F1(a[k]) : UiStrings.NoValue, "", 0f);
-                else Change(team, label, UiKit.F1(b[k]), UiKit.F1(a[k]), UiKit.Delta(a[k] - b[k]), a[k] - b[k]);
+                if (b == null || a == null) continue;
+                Change(sec, label, UiKit.F1(b[k]), UiKit.F1(a[k]), a[k] - b[k]);
             }
-
-            // Specialty changes (growth.md "Game Feel": gaining one is its own, highlighted line).
-            var spc = Section(left, UiStrings.SpecialtyChanges);
-            spc.name = "specialty-changes";
-            int changes = 0;
-            foreach (var p in sum.Players)
+            // Specialty changes stay visible here too (growth.md "Game Feel"); the players also mention them in the chat.
+            foreach (var p in r.Summary.Players)
             {
                 foreach (var id in p.SpecialtiesGained)
                 {
-                    var l = UiKit.Lbl(string.Format(UiStrings.SpecialtyGainedFormat, s.PlayerName(p.PlayerId), s.SpecialtyName(id)), 15, UiKit.Background, true);
-                    l.name = "specialty-gained";
-                    l.style.backgroundColor = UiKit.Good; l.style.paddingLeft = l.style.paddingRight = 6; l.style.paddingTop = l.style.paddingBottom = 3;
-                    l.style.marginBottom = 3; l.style.borderTopLeftRadius = l.style.borderTopRightRadius = l.style.borderBottomLeftRadius = l.style.borderBottomRightRadius = 3;
-                    spc.Add(l); changes++;
+                    var l = UiKit.Lbl(string.Format(UiStrings.SpecialtyGainedFormat, s.PlayerName(p.PlayerId), s.SpecialtyName(id)), 13, UiKit.Good, true);
+                    l.name = "specialty-gained"; sec.Add(l);
                 }
                 foreach (var id in p.SpecialtiesLost)
                 {
                     var l = UiKit.Lbl(string.Format(UiStrings.SpecialtyLostFormat, s.PlayerName(p.PlayerId), s.SpecialtyName(id)), 13, UiKit.Bad, true);
-                    l.name = "specialty-lost"; spc.Add(l); changes++;
+                    l.name = "specialty-lost"; sec.Add(l);
                 }
             }
-            if (changes == 0) spc.Add(UiKit.Lbl(UiStrings.NoSpecialtyChange, 13, UiKit.TextDim));
-
-            var money = Section(left, UiStrings.MoneyLines);
-            Line(money, UiStrings.LivestreamIncome, UiKit.Yuan(sum.LivestreamIncome), UiKit.Text);
-            Line(money, UiStrings.BusinessIncome, UiKit.Yuan(sum.BusinessIncome), UiKit.Text);
-            Line(money, UiStrings.SponsorIncome, UiKit.Yuan(sum.SponsorshipIncome), UiKit.Text);
-            Line(money, UiStrings.PrizeMoney, UiKit.Yuan(sum.PrizeMoney), UiKit.Text);
-            Line(money, UiStrings.EventIncome, UiKit.Yuan(sum.EventIncome), sum.EventIncome > 0 ? UiKit.Good : UiKit.Text);
-            Line(money, UiStrings.EventExpenses, UiKit.Yuan(-sum.EventExpenses), sum.EventExpenses > 0 ? UiKit.Bad : UiKit.Text);
-            Line(money, UiStrings.Income, UiKit.Yuan(sum.Report.Income), UiKit.Good);
-            Line(money, UiStrings.Expenses, UiKit.Yuan(-sum.Report.Expenses), UiKit.Bad);
-            Line(money, UiStrings.SalaryShare, UiKit.Yuan(-sum.Report.SalaryShare), UiKit.TextDim);
-            Line(money, UiStrings.Net, UiKit.YuanDelta(sum.Report.Net), sum.Report.Net >= 0 ? UiKit.Good : UiKit.Bad);
-
-            var sp = Section(left, UiStrings.SponsorResults);
-            if (sum.SponsorAttempts.Count == 0) sp.Add(UiKit.Lbl(UiStrings.NoSponsorAttempt, 13, UiKit.TextDim));
-            for (int i = 0; i < sum.SponsorAttempts.Count; i++)
+            // Club events without a player and without money (they have no bubble and no bill line).
+            foreach (var e in r.Summary.Events)
             {
-                var a = sum.SponsorAttempts[i];
-                if (a.Voided) { sp.Add(UiKit.Lbl(string.Format(UiStrings.SponsorVoidedFormat, i + 1), 13, UiKit.Bad)); continue; }
-                sp.Add(UiKit.Lbl(string.Format(UiStrings.SponsorAttemptFormat, i + 1, UiKit.Pct(a.Chance), a.Success ? UiStrings.Success : UiStrings.Failure),
-                    13, a.Success ? UiKit.Good : UiKit.Bad));
+                if (e.PlayerId.HasValue || e.FundsDelta != 0) continue;
+                var row = new VisualElement(); row.style.marginTop = 4;
+                row.Add(UiKit.Lbl(ui.EventText(e.TitleKey, null, null), 13, ChoicePopup.ToneColor(e.Tone), true));
+                row.Add(ChoicePopup.Wrap(UiKit.Lbl(ui.EventText(e.TextKey, null, null, e.Serial, null), 11, UiKit.TextDim)));
+                row.Add(ChoicePopup.PhraseRow(EventEffectText.DescribeAll(e.Effects, true, false), 12));
+                row.name = "club-event";
+                sec.Add(row);
             }
-            foreach (var c in sum.NewContracts)
-                sp.Add(UiKit.Lbl(string.Format(UiStrings.NewContractFormat, UiKit.Yuan(c.AmountPerSegment), c.SegmentsRemaining), 13, UiKit.Good));
-
-            var of = Section(left, UiStrings.Offers);
-            if (sum.OffersAccepted.Count + sum.OffersDeclined.Count + sum.OffersVoided.Count == 0)
-                of.Add(UiKit.Lbl(UiStrings.NoOffers, 13, UiKit.TextDim));
-            foreach (var o in sum.OffersAccepted)
-                of.Add(UiKit.Lbl(string.Format(UiStrings.OfferAcceptedFormat, s.PlayerName(o.PlayerId), UiKit.Yuan(o.Amount), UiKit.Yuan(o.ClubAmount)), 13, UiKit.Good));
-            foreach (var o in sum.OffersDeclined)
-                of.Add(UiKit.Lbl(string.Format(UiStrings.OfferDeclinedFormat, s.PlayerName(o.PlayerId), UiKit.Yuan(o.Amount)), 13, UiKit.TextDim));
-            foreach (var o in sum.OffersVoided)
-                of.Add(UiKit.Lbl(string.Format(UiStrings.OfferVoidedFormat, s.PlayerName(o.PlayerId), UiKit.Yuan(o.Amount)), 13, UiKit.Bad));
-
-            var right = new VisualElement(); right.style.flexGrow = 1; right.style.flexShrink = 1; right.style.minWidth = 0; right.style.minHeight = 0;
-            body.Add(right);
-            var table = Section(right, UiStrings.PlayerChanges);
-            table.style.flexShrink = 0;
-            table.Add(TableRow(true, UiStrings.ColPlayer, UiStrings.ColActions, UiStrings.ColMood, UiStrings.ColStress,
-                UiStrings.ColPopularity, UiStrings.ColTraining, null));
-            foreach (var p in sum.Players)
-                table.Add(PlayerRow(s, p));
-            right.Add(BuildEvents(ui, sum));
-
-        }
-
-        /// <summary>
-        /// Story 006 "本赛段事件": one card per occurrence, in order, in a scrolling wrap grid that takes the rest of the right
-        /// column. Potential effects show only their direction (EventEffectText never prints a potential number).
-        /// </summary>
-        private static VisualElement BuildEvents(GameUi ui, SegmentSummary sum)
-        {
-            var sec = UiKit.Block(UiKit.Panel, 6);
-            sec.name = "events-panel";
-            UiKit.Pad(sec, 10); sec.style.marginBottom = 8;
-            sec.style.flexGrow = 1; sec.style.flexShrink = 1; sec.style.minHeight = 96;
-            var head = UiKit.Row(24);
-            head.Add(UiKit.Lbl(UiStrings.EventsTitle, 15, UiKit.Accent, true));
-            if (sum.Events.Count > 0)
-            {
-                var n = UiKit.Lbl(string.Format(UiStrings.EventsCountFormat, sum.Events.Count), 13, UiKit.TextDim);
-                n.style.marginLeft = 8; head.Add(n);
-            }
-            sec.Add(head);
-            if (sum.Events.Count == 0) { sec.Add(UiKit.Lbl(UiStrings.NoEvents, 13, UiKit.TextDim)); return sec; }
-
-            var scroll = new ScrollView(ScrollViewMode.Vertical);
-            scroll.name = "events-scroll";
-            scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
-            scroll.style.flexGrow = 1; scroll.style.flexShrink = 1; scroll.style.flexBasis = 0; scroll.style.minHeight = 0; scroll.style.marginTop = 4;
-            var grid = scroll.contentContainer;
-            grid.style.flexDirection = FlexDirection.Row; grid.style.flexWrap = Wrap.Wrap; grid.style.alignItems = Align.FlexStart;
-            for (int i = 0; i < sum.Events.Count; i++) grid.Add(EventCard(ui, sum.Events[i], i));
-            sec.Add(scroll);
             return sec;
         }
 
-        private static VisualElement EventCard(GameUi ui, EsportsManager.Events.EventOccurrence e, int index)
-        {
-            var s = ui.Session;
-            var card = UiKit.Block(UiKit.PanelLight, 4);
-            card.name = "event-card-" + index;
-            card.style.flexGrow = 1; card.style.flexShrink = 1; card.style.flexBasis = Length.Percent(45); card.style.minWidth = 280;
-            card.style.marginRight = 6; card.style.marginBottom = 6;
-            UiKit.Pad(card, 8);
-            card.style.borderLeftWidth = 5; card.style.borderLeftColor = ChoicePopup.ToneColor(e.Tone);
-
-            var r1 = UiKit.Row(22);
-            var t = UiKit.Ellipsis(UiKit.Lbl(ui.EventText(e.TitleKey, e.PlayerId, e.PartnerId), 15, UiKit.Text, true));
-            r1.Add(t);
-            string who = e.PlayerId.HasValue
-                ? (e.PartnerId.HasValue ? string.Format(UiStrings.PairFormat, s.PlayerName(e.PlayerId.Value), s.PlayerName(e.PartnerId.Value)) : s.PlayerName(e.PlayerId.Value))
-                : null;
-            if (who != null) { var w = UiKit.Lbl(who, 12, UiKit.Warn); w.style.marginLeft = 8; w.style.flexShrink = 0; r1.Add(w); }
-            r1.Add(UiKit.Spacer());
-            long funds = e.FundsDelta;
-            if (funds != 0) { var f = UiKit.Lbl(UiKit.YuanDelta(funds), 13, funds > 0 ? UiKit.Good : UiKit.Bad, true); f.style.flexShrink = 0; f.style.marginLeft = 8; r1.Add(f); }
-            card.Add(r1);
-
-            var text = ChoicePopup.Wrap(UiKit.Lbl(ui.EventText(e.TextKey, e.PlayerId, e.PartnerId), 12, UiKit.TextDim));
-            text.style.marginTop = 2;
-            card.Add(text);
-            if (e.Kind == EsportsManager.Events.EventKind.Choice && e.OptionLabelKey != null)
-            {
-                string taken = string.Format(UiStrings.EventChoiceTakenFormat, ui.EventText(e.OptionLabelKey, e.PlayerId, e.PartnerId))
-                    + (e.OptionWasDefault ? UiStrings.ChoiceDefaultTag : "");
-                var c = ChoicePopup.Wrap(UiKit.Lbl(taken, 13, UiKit.Accent, true));
-                c.style.marginTop = 4;
-                card.Add(c);
-            }
-            var fx = ChoicePopup.PhraseRow(EventEffectText.DescribeAll(e.Effects, true, e.PartnerId.HasValue), 13);
-            fx.style.marginTop = 4;
-            card.Add(fx);
-            return card;
-        }
-
-        private static VisualElement Section(VisualElement parent, string title)
-        {
-            var sec = UiKit.Block(UiKit.Panel, 6);
-            UiKit.Pad(sec, 10); sec.style.marginBottom = 8;
-            var t = UiKit.Lbl(title, 15, UiKit.Accent, true); t.style.marginBottom = 4;
-            sec.Add(t);
-            parent.Add(sec);
-            return sec;
-        }
-
-        private static void Change(VisualElement parent, string label, string before, string after, string delta, float d)
+        private static void Change(VisualElement parent, string label, string before, string after, float d)
         {
             var row = UiKit.Row(22);
-            var l = UiKit.Lbl(label, 13, UiKit.TextDim); l.style.width = 80; row.Add(l);
+            var l = UiKit.Lbl(label, 13, UiKit.TextDim); l.style.width = 90; row.Add(l);
+            row.Add(UiKit.Spacer());
             row.Add(UiKit.Lbl(string.Format(UiStrings.BeforeAfterFormat, before, after), 13));
-            row.Add(UiKit.Spacer());
-            row.Add(UiKit.Lbl(delta, 13, UiKit.DeltaColor(d), true));
+            var dl = UiKit.Lbl(UiKit.Delta(d), 13, UiKit.DeltaColor(d), true); dl.style.width = 48; dl.style.unityTextAlign = TextAnchor.MiddleRight;
+            row.Add(dl);
             parent.Add(row);
-        }
-
-        private static void Line(VisualElement parent, string label, string value, Color color)
-        {
-            var row = UiKit.Row(20);
-            row.Add(UiKit.Lbl(label, 13, UiKit.TextDim));
-            row.Add(UiKit.Spacer());
-            row.Add(UiKit.Lbl(value, 13, color, true));
-            parent.Add(row);
-        }
-
-        private static readonly float[] Widths = { 90, 150, 60, 60, 60, 0 };
-
-        private static VisualElement TableRow(bool header, string c0, string c1, string c2, string c3, string c4, string c5, Color[] colors)
-        {
-            var row = UiKit.Row(header ? 24 : 40);
-            row.style.borderBottomWidth = 1; row.style.borderBottomColor = UiKit.PanelLight;
-            var cells = new[] { c0, c1, c2, c3, c4, c5 };
-            for (int i = 0; i < cells.Length; i++)
-            {
-                var l = UiKit.Lbl(cells[i], header ? 12 : 13, header ? UiKit.TextDim : (colors != null ? colors[i] : UiKit.Text), i == 0 && !header);
-                if (Widths[i] > 0) l.style.width = Widths[i]; else { l.style.flexGrow = 1; l.style.flexShrink = 1; l.style.whiteSpace = WhiteSpace.Normal; }
-                row.Add(l);
-            }
-            return row;
-        }
-
-        private static VisualElement PlayerRow(GameSession s, PlayerSegmentSummary p)
-        {
-            var acts = new List<string>();
-            if (p.TrainPoints > 0) acts.Add(string.Format(UiStrings.ActionCountFormat, UiStrings.Train, p.TrainPoints));
-            if (p.StreamPoints > 0) acts.Add(string.Format(UiStrings.ActionCountFormat, UiStrings.Stream, p.StreamPoints));
-            if (p.RestPoints > 0) acts.Add(string.Format(UiStrings.ActionCountFormat, UiStrings.Rest, p.RestPoints));
-            if (p.BusinessPoints > 0) acts.Add(string.Format(UiStrings.ActionCountFormat, UiStrings.Business, p.BusinessPoints));
-            string training = UiStrings.NoTraining;
-            if (p.Training.Count > 0)
-            {
-                var counts = new int[4];
-                foreach (var t in p.Training) counts[(int)t.Target]++;
-                var parts = new List<string>();
-                for (int k = 0; k < 4; k++)
-                    if (counts[k] > 0) parts.Add(string.Format(UiStrings.TrainSummaryFormat, UiStrings.TargetName((EsportsManager.Growth.TrainingTarget)k), counts[k]));
-                float total = 0f;
-                if (p.ValuesBefore != null && p.ValuesAfter != null)
-                    for (int i = 0; i < p.ValuesAfter.Length; i++) total += p.ValuesAfter[i] - p.ValuesBefore[i];
-                training = string.Join(UiStrings.PartSeparator, parts) + UiStrings.PartSeparator + string.Format(UiStrings.TrainDimsTotalFormat, UiKit.Delta(total));
-            }
-            var colors = new[] { UiKit.Text, UiKit.Text, UiKit.DeltaColor(p.MoodDelta), UiKit.DeltaColor(p.StressDelta, true),
-                UiKit.DeltaColor(p.PopularityDelta), UiKit.Good };
-            return TableRow(false, s.PlayerName(p.PlayerId), acts.Count == 0 ? UiStrings.NoActions : string.Join(UiStrings.ActionSeparator, acts),
-                UiKit.Delta(p.MoodDelta), UiKit.Delta(p.StressDelta), UiKit.Delta(p.PopularityDelta), training, colors);
         }
     }
 }

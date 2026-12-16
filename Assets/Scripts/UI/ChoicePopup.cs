@@ -27,7 +27,7 @@ namespace EsportsManager.UI
             overlay.name = "choice-popup";
             overlay.style.position = Position.Absolute;
             overlay.style.left = overlay.style.top = overlay.style.right = overlay.style.bottom = 0;
-            overlay.style.backgroundColor = new Color(0f, 0f, 0f, 0.6f);
+            overlay.style.backgroundColor = UiKit.Overlay;
             overlay.style.alignItems = Align.Center; overlay.style.justifyContent = Justify.Center;
 
             var box = UiKit.Block(UiKit.Panel, 8);
@@ -43,7 +43,7 @@ namespace EsportsManager.UI
             var title = UiKit.Lbl(ui.EventText(c.TitleKey, c.PlayerId, c.PartnerId), 20, UiKit.Text, true);
             title.name = "choice-title"; title.style.marginTop = 4;
             box.Add(title);
-            var body = Wrap(UiKit.Lbl(ui.EventText(c.TextKey, c.PlayerId, c.PartnerId), 14, UiKit.Text));
+            var body = Wrap(UiKit.Lbl(ui.EventText(c.TextKey, c.PlayerId, c.PartnerId, c.Serial, null), 14, UiKit.Text));
             body.style.marginTop = 6; body.style.marginBottom = 8;
             box.Add(body);
 

@@ -83,7 +83,7 @@ namespace EsportsManager.UI
         {
             var bar = UiKit.Row(32);
             bar.name = "message-bar"; bar.style.flexShrink = 0;
-            bar.style.backgroundColor = UiKit.Panel; bar.style.paddingLeft = 8;
+            bar.style.backgroundColor = UiKit.Panel; bar.style.paddingLeft = 8; UiKit.Frame(bar, UiKit.PanelBorder);
             bar.style.borderTopLeftRadius = bar.style.borderTopRightRadius = 4;
             var msg = UiKit.Ellipsis(UiKit.Lbl(ui.Message, 13, ui.MessageIsError ? UiKit.Bad : UiKit.TextDim, ui.MessageIsError));
             msg.name = "message"; msg.style.flexGrow = 1;
@@ -262,6 +262,8 @@ namespace EsportsManager.UI
             row.style.borderBottomWidth = 1; row.style.borderBottomColor = UiKit.PanelLight;
             row.style.paddingLeft = 6;
             row.style.borderLeftWidth = 3; row.style.borderLeftColor = c.IsStarter ? UiKit.Accent : UiKit.PanelLight;
+            var face = Portraits.Of(ui.Session, ui.Session.RosterPlayer(c.Id), 1);
+            if (face != null) { face.style.marginRight = 8; if (!c.IsStarter) face.style.opacity = 0.6f; row.Add(face); }
             var n = UiKit.Ellipsis(UiKit.Lbl(c.Name, 16, c.IsStarter ? UiKit.Text : UiKit.TextDim, true));
             n.style.flexBasis = 0; n.style.flexGrow = 2; n.style.minWidth = 60; row.Add(n);
             var lane = UiKit.Lbl(c.LaneName, 14, UiKit.TextDim); lane.style.flexBasis = 0; lane.style.flexGrow = 1; lane.style.minWidth = 46; lane.style.flexShrink = 0; row.Add(lane);
@@ -272,7 +274,7 @@ namespace EsportsManager.UI
             var tog = UiKit.Btn(c.IsStarter ? UiStrings.StarterToggleOff : UiStrings.BenchToggleOn, () => ui.ToggleStarter(id),
                 c.IsStarter ? UiKit.Accent : UiKit.Warn, true, 13);
             tog.name = "starter-toggle-" + c.Id; tog.style.height = 28; tog.style.flexShrink = 0;
-            if (!c.IsStarter) tog.style.color = UiKit.Background;
+            if (!c.IsStarter) tog.style.color = UiKit.Text;
             row.Add(tog);
             return row;
         }

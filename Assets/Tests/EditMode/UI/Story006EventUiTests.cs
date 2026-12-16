@@ -155,7 +155,7 @@ namespace EsportsManager.Tests.UI
         }
 
         [Test]
-        public void EventsSummary_RendersCards()
+        public void EventsSummary_RendersChatAndBill()
         {
             var s = Make(DemoSeeds.EventsDemoSeed);
             var root = new VisualElement();
@@ -163,9 +163,11 @@ namespace EsportsManager.Tests.UI
             ui.ClosePopups();
             s.ApplyScriptedPlan();
             ui.Resolve();
-            Assert.IsNotNull(root.Q("events-panel"));
-            Assert.IsNotNull(root.Q("event-card-0"));
-            Assert.IsNotNull(root.Q("event-card-2"));
+            // 2026-11-19: events are spoken in the settlement chat (event tags on the bubbles) and club money is on the bill.
+            Assert.IsNotNull(root.Q("summary-chat"));
+            Assert.IsNotNull(root.Q("bill"));
+            Assert.IsNotNull(root.Q("bubble-0"));
+            Assert.IsNotNull(root.Q("event-tag"));
         }
     }
 }

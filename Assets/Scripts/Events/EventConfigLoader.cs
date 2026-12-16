@@ -32,6 +32,7 @@ namespace EsportsManager.Events
                 maxTraitModifier = d.max_trait_modifier,
                 maxStateEvents = d.state_events.max_per_segment, stateAttemptChance = d.state_attempt_chance,
                 choiceEventChance = d.choice_events.p_choice, maxChoiceEvents = d.choice_events.max_per_segment,
+                maxRelationEvents = d.relation_events.max_per_segment, relationAttemptChance = d.relation_events.attempt_chance,
             };
             var mods = new List<TraitModifierDef>();
             foreach (var m in d.trait_modifiers) mods.Add(new TraitModifierDef { trait = m.trait, value = m.value });
@@ -88,7 +89,10 @@ namespace EsportsManager.Events
         }
 
         private static readonly Dictionary<string, EventKind> Kinds = new Dictionary<string, EventKind>
-        { ["action"] = EventKind.Action, ["state"] = EventKind.State, ["choice"] = EventKind.Choice };
+                {
+            ["action"] = EventKind.Action, ["state"] = EventKind.State, ["choice"] = EventKind.Choice,
+            ["relation"] = EventKind.Relation, ["trigger"] = EventKind.Trigger,
+        };
         private static readonly Dictionary<string, EventTone> Tones = new Dictionary<string, EventTone>
         { ["good"] = EventTone.Good, ["bad"] = EventTone.Bad, ["neutral"] = EventTone.Neutral };
         private static readonly Dictionary<string, EventAction> Actions = new Dictionary<string, EventAction>
@@ -107,6 +111,10 @@ namespace EsportsManager.Events
             ["pair_bad_compat"] = ConditionType.PairBadCompat, ["recent_loss_streak"] = ConditionType.RecentLossStreak,
             ["recent_win_rate_above"] = ConditionType.RecentWinRateAbove, ["recent_win_rate_below"] = ConditionType.RecentWinRateBelow,
             ["funds_below"] = ConditionType.FundsBelow, ["club_popularity_at_least"] = ConditionType.ClubPopularityAtLeast,
+            ["pair_relation_at_most"] = ConditionType.PairRelationAtMost, ["pair_relation_at_least"] = ConditionType.PairRelationAtLeast,
+            ["pair_cp_is"] = ConditionType.PairCpIs, ["pair_is_cp"] = ConditionType.PairIsCp,
+            ["pair_popularity_at_least"] = ConditionType.PairPopularityAtLeast, ["team_cp_below"] = ConditionType.TeamCpBelow,
+            ["cp_partner_left"] = ConditionType.CpPartnerLeft,
         };
         private static readonly Dictionary<string, EffectType> EffectTypes = new Dictionary<string, EffectType>
         {
@@ -116,6 +124,7 @@ namespace EsportsManager.Events
             ["stream_multiplier"] = EffectType.StreamMultiplier, ["stream_add"] = EffectType.StreamAdd,
             ["rest_multiplier"] = EffectType.RestMultiplier, ["business_multiplier"] = EffectType.BusinessMultiplier,
             ["sponsor_chance_add"] = EffectType.SponsorChanceAdd, ["void_action"] = EffectType.VoidAction, ["on_leave"] = EffectType.OnLeave,
+            ["relationship"] = EffectType.Relationship, ["cp_set"] = EffectType.CpSet,
         };
         private static readonly Dictionary<string, EffectTarget> Targets = new Dictionary<string, EffectTarget>
         {
@@ -129,6 +138,7 @@ namespace EsportsManager.Events
         [Serializable] private class TraitModDto { public string trait; public float value; }
         [Serializable] private class StateEventsDto { public int max_per_segment; }
         [Serializable] private class ChoiceEventsDto { public float p_choice; public int max_per_segment; }
+        [Serializable] private class RelationEventsDto { public int max_per_segment; public float attempt_chance; }
         [Serializable] private class ConditionDto { public string type; public float value; public string trait; }
         [Serializable] private class EffectDto { public string type; public string target; public float min; public float max; }
         [Serializable] private class OptionDto { public string label_key; public EffectDto[] effects; }
@@ -147,6 +157,7 @@ namespace EsportsManager.Events
             public StateEventsDto state_events;
             public float state_attempt_chance;
             public ChoiceEventsDto choice_events;
+            public RelationEventsDto relation_events;
             public EventDto[] events;
         }
     }

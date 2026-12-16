@@ -51,6 +51,10 @@ namespace EsportsManager.Events
         public long? PlayerId;
         /// <summary>Second player of a pair subject, else null.</summary>
         public long? PartnerId;
+        /// <summary>Name for {partner} when he is no longer on the roster (CP split trigger), else null.</summary>
+        public string PartnerName;
+        /// <summary>Serial of this instance in its engine (never reused); picks the text variant (relationships.md 3.1).</summary>
+        public int Serial;
         /// <summary>Action events: index of the action point in the fixed draw order (assignments, accepted offers, sponsor points); -1 otherwise.</summary>
         public int PointIndex = -1;
         /// <summary>Choice events: the choice id.</summary>
@@ -102,6 +106,8 @@ namespace EsportsManager.Events
         public long? PartnerId;
         /// <summary>Option applied when unanswered.</summary>
         public int DefaultOption;
+        /// <summary>Serial in its engine (text variant pick, relationships.md 3.1); the resolved occurrence keeps it.</summary>
+        public int Serial;
         /// <summary>Options in config order.</summary>
         public List<ChoiceOptionView> Options = new List<ChoiceOptionView>();
     }

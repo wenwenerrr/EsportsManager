@@ -40,6 +40,21 @@ namespace EsportsManager.Teams
         public float compatibilityFactor;
     }
 
+    /// <summary>Pair relationship tuning (design/gdd/relationships.md 3.2, F1-F3).</summary>
+    public sealed class RelationshipConfig
+    {
+        /// <summary>r0_scale: starting value R0 = round(r0_scale x H + jitter).</summary>
+        public float r0Scale;
+        /// <summary>r0_jitter: the id-hashed jitter is a whole number in [-r0_jitter, +r0_jitter].</summary>
+        public int r0Jitter;
+        /// <summary>d_compat: R += d_compat x H per segment when both start.</summary>
+        public float dCompat;
+        /// <summary>d_win: R += d_win per series won together.</summary>
+        public float dWin;
+        /// <summary>Tier bounds: feud at R &lt;= feud, bad at R &lt;= bad, good at R &gt;= good, best at R &gt;= best.</summary>
+        public float feud = -60f, bad = -20f, good = 20f, best = 60f;
+    }
+
     /// <summary>Player popularity tuning (numbers.md 4.2). Target E = WS of the six inputs (each 0-100).</summary>
     public sealed class PopularityConfig
     {
@@ -122,6 +137,8 @@ namespace EsportsManager.Teams
         public ResultsConfig results;
         /// <summary>Livestream income tuning.</summary>
         public LivestreamConfig livestream;
+        /// <summary>Pair relationship tuning; required in JSON, optional in code (null = relationships stay at 0 and never move).</summary>
+        public RelationshipConfig relationship;
 
         /// <summary>Weight of a lane in the strength average. Throws ArgumentException for an unknown lane.</summary>
         public float GetLaneWeight(string laneId)
@@ -198,6 +215,17 @@ namespace EsportsManager.Teams
             if (livestream.baseIncome < 0) throw Fail("livestream.baseIncome must be >= 0, got " + livestream.baseIncome + ".");
             NonNegative("livestream.incomePerPopularity", livestream.incomePerPopularity);
             Range("livestream.secondStreamFactor", livestream.secondStreamFactor, 0f, 1f);
+
+            if (relationship != null)
+            {
+                var r = relationship;
+                Range("relationship.r0Scale", r.r0Scale, 0f, 100f);
+                if (r.r0Jitter < 0 || r.r0Jitter > 100) throw Fail("relationship.r0Jitter must be in [0,100], got " + r.r0Jitter + ".");
+                Range("relationship.dCompat", r.dCompat, 0f, 100f);
+                Range("relationship.dWin", r.dWin, 0f, 100f);
+                if (!(r.feud >= -100f && r.feud < r.bad && r.bad < r.good && r.good < r.best && r.best <= 100f))
+                    throw Fail("relationship tiers must satisfy -100 <= feud < bad < good < best <= 100.");
+            }
         }
 
         /// <summary>Checks that the lane weights cover exactly the lanes of <paramref name="players"/>.</summary>

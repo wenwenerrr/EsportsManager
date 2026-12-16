@@ -42,6 +42,9 @@ namespace EsportsManager.Events
     /// chance; on failure the candidate is removed and the next pick follows, until one passes or none remain (then the slot
     /// is empty). On success: one NextInt subject pick (not for team) and the effect draws. Failed candidates are not
     /// retried in later slots.</item>
+    /// <item><see cref="RollRelationEvents"/> (right after the state events): the same procedure over relation events with
+    /// relation_events.max_per_segment / attempt_chance (relationships.md 3.3).</item>
+    /// <item><see cref="RunTriggers"/> (after settlement): no trigger or pick draws; only effect draws with min &lt; max.</item>
     /// </list>
     /// </summary>
     public sealed class EventEngine
@@ -49,6 +52,7 @@ namespace EsportsManager.Events
         private readonly EventConfig _cfg;
         private readonly IRandomSource _rng;
         private readonly Dictionary<string, float> _traitMods = new Dictionary<string, float>();
+        private int _serial;
 
         /// <summary>Creates an engine; validates the config (trait ids against <paramref name="players"/>).</summary>
         public EventEngine(EventConfig config, PlayerConfig players, IRandomSource rng)
@@ -114,7 +118,7 @@ namespace EsportsManager.Events
                 var pc = new PendingChoice
                 {
                     Id = nextId++, EventId = ev.id, TitleKey = ev.titleKey, TextKey = ev.textKey,
-                    PlayerId = a?.Id, PartnerId = b?.Id, DefaultOption = ev.defaultOption,
+                    PlayerId = a?.Id, PartnerId = b?.Id, DefaultOption = ev.defaultOption, Serial = ++_serial,
                 };
                 foreach (var opt in ev.options)
                 {
@@ -154,19 +158,77 @@ namespace EsportsManager.Events
         }
 
         /// <summary>Rolls state events (after mood and stress). Changes nothing.</summary>
-        public List<EventOccurrence> RollStateEvents(Team team)
+        public List<EventOccurrence> RollStateEvents(Team team) => RollSlotted(team, EventKind.State, _cfg.maxStateEvents, _cfg.stateAttemptChance);
+
+        /// <summary>
+        /// Rolls relation events (relationships.md 3.3) in their own slots, with exactly the state-event draw rules, right after the
+        /// state events. Changes nothing.
+        /// </summary>
+        public List<EventOccurrence> RollRelationEvents(Team team) => RollSlotted(team, EventKind.Relation, _cfg.maxRelationEvents, _cfg.relationAttemptChance);
+
+        /// <summary>
+        /// Trigger events (relationships.md 3.4) in config order: every subject whose conditions hold gets one occurrence (no
+        /// chance draw; effects with min &lt; max draw as usual). Pair subjects are ALL rostered pairs; a player subject with
+        /// cp_partner_left is each pending <see cref="CpSplit"/> whose remaining player is rostered ({partner} = the departed
+        /// player). Conditions are read before anything is applied. Changes nothing.
+        /// </summary>
+        public List<EventOccurrence> RunTriggers(Team team)
+        {
+            _chemTeam = null;
+            var result = new List<EventOccurrence>();
+            foreach (var e in _cfg.events)
+            {
+                if (e.kind != EventKind.Trigger) continue;
+                if (e.subject == EventSubject.Pair)
+                {
+                    var r = team.Roster;
+                    for (int i = 0; i < r.Count; i++)
+                        for (int j = i + 1; j < r.Count; j++)
+                            if (HoldsAll(e, team, r[i], r[j])) result.Add(Fire(e, r[i], r[j]));
+                }
+                else
+                {
+                    bool split = false;
+                    foreach (var c in e.conditions) if (c.type == ConditionType.CpPartnerLeft) split = true;
+                    if (split)
+                    {
+                        foreach (var s in team.PendingCpSplits)
+                        {
+                            var p = Find(team, s.RemainingId);
+                            if (p == null || !HoldsAll(e, team, p, null)) continue;
+                            var o = Fire(e, p, null);
+                            o.PartnerId = s.DepartedId; o.PartnerName = s.DepartedName;
+                            result.Add(o);
+                        }
+                    }
+                    else
+                        foreach (var p in team.Roster) if (HoldsAll(e, team, p, null)) result.Add(Fire(e, p, null));
+                }
+            }
+            return result;
+        }
+
+        private EventOccurrence Fire(EventDef e, Player a, Player b)
+        {
+            var o = NewOccurrence(e, a, b);
+            foreach (var x in e.effects) o.Effects.Add(RollEffect(x));
+            return o;
+        }
+
+        // State and relation events share one draw procedure (see class remarks).
+        private List<EventOccurrence> RollSlotted(Team team, EventKind kind, int slots, float attemptChance)
         {
             _chemTeam = null;
             var result = new List<EventOccurrence>();
             var used = new HashSet<string>();
-            for (int slot = 0; slot < _cfg.maxStateEvents; slot++)
+            for (int slot = 0; slot < slots; slot++)
             {
-                if (!(_rng.NextFloat(0f, 1f) < _cfg.stateAttemptChance)) continue;
+                if (!(_rng.NextFloat(0f, 1f) < attemptChance)) continue;
                 var cands = new List<EventDef>();
                 var subjects = new List<List<(Player, Player)>>();
                 foreach (var e in _cfg.events)
                 {
-                    if (e.kind != EventKind.State || used.Contains(e.id)) continue;
+                    if (e.kind != kind || used.Contains(e.id)) continue;
                     var s = Subjects(e, team, null);
                     if (s.Count == 0) continue;
                     cands.Add(e); subjects.Add(s);
@@ -198,7 +260,7 @@ namespace EsportsManager.Events
             {
                 EventId = choice.EventId, Kind = EventKind.Choice, Tone = EventTone.Neutral, Action = EventAction.None,
                 TitleKey = choice.TitleKey, TextKey = choice.TextKey, PlayerId = choice.PlayerId, PartnerId = choice.PartnerId,
-                ChoiceId = choice.Id, OptionTaken = option, OptionWasDefault = wasDefault,
+                ChoiceId = choice.Id, OptionTaken = option, OptionWasDefault = wasDefault, Serial = choice.Serial,
                 OptionLabelKey = choice.Options[option].LabelKey,
             };
             foreach (var x in choice.Options[option].Effects) o.Effects.Add(x.Clone());
@@ -255,6 +317,16 @@ namespace EsportsManager.Events
                 case ConditionType.RecentWinRateBelow: return team.RecentResults.Count > 0 && team.RecentWinRate() < v;
                 case ConditionType.FundsBelow: return team.Funds < v;
                 case ConditionType.ClubPopularityAtLeast: return team.ClubPopularity >= v;
+                case ConditionType.PairRelationAtMost: return a != null && b != null && team.GetRelationship(a, b) <= v;
+                case ConditionType.PairRelationAtLeast: return a != null && b != null && team.GetRelationship(a, b) >= v;
+                case ConditionType.PairCpIs: return a != null && b != null && (int)team.GetCp(a, b) == (int)v;
+                case ConditionType.PairIsCp: return a != null && b != null && team.GetCp(a, b) != CpKind.None;
+                case ConditionType.PairPopularityAtLeast: return a != null && b != null && (a.Popularity + b.Popularity) / 2f >= v;
+                case ConditionType.TeamCpBelow: return team.CpCount < v;
+                case ConditionType.CpPartnerLeft:
+                    if (a == null) return false;
+                    foreach (var s in team.PendingCpSplits) if (s.RemainingId == a.Id) return true;
+                    return false;
                 case ConditionType.RecentLossStreak:
                 {
                     var list = new List<bool>(team.RecentResults);
@@ -319,10 +391,10 @@ namespace EsportsManager.Events
             return new EventEffectResult { Type = x.type, Target = x.target, Value = v };
         }
 
-        private static EventOccurrence NewOccurrence(EventDef e, Player a, Player b) => new EventOccurrence
+        private EventOccurrence NewOccurrence(EventDef e, Player a, Player b) => new EventOccurrence
         {
             EventId = e.id, Kind = e.kind, Tone = e.tone, Action = e.action, TitleKey = e.titleKey, TextKey = e.textKey,
-            PlayerId = a?.Id, PartnerId = b?.Id,
+            PlayerId = a?.Id, PartnerId = b?.Id, Serial = ++_serial,
         };
 
         private static Player Find(Team team, long id)
@@ -375,7 +447,7 @@ namespace EsportsManager.Events
             return t;
         }
 
-        /// <summary>After settlement: player popularity, club popularity, familiarity.</summary>
+        /// <summary>After settlement: player popularity, club popularity, familiarity, relationship, CP status.</summary>
         public static void ApplyAfterSettle(EventOccurrence o, Team team)
         {
             foreach (var x in o.Effects)
@@ -404,6 +476,22 @@ namespace EsportsManager.Events
                             if (!x.PlayerIds.Contains(c.Id)) x.PlayerIds.Add(c.Id);
                         }
                         break;
+                    case EffectType.Relationship:
+                        foreach (var (a, c) in Pairs(o, x.Target, team))
+                        {
+                            float b = team.GetRelationship(a, c);
+                            team.AddRelationship(a, c, x.Value);
+                            x.Applied += team.GetRelationship(a, c) - b;
+                            if (!x.PlayerIds.Contains(a.Id)) x.PlayerIds.Add(a.Id);
+                            if (!x.PlayerIds.Contains(c.Id)) x.PlayerIds.Add(c.Id);
+                        }
+                        break;
+                    case EffectType.CpSet:
+                    {
+                        var a = Find(team, o.PlayerId); var c = Find(team, o.PartnerId);
+                        if (a != null && c != null) { team.SetCp(a, c, (CpKind)(int)x.Value); x.Applied = x.Value; x.PlayerIds.Add(a.Id); x.PlayerIds.Add(c.Id); }
+                        break;
+                    }
                 }
             }
         }

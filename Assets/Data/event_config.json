@@ -62,6 +62,10 @@
     "p_choice": 0.3,
     "max_per_segment": 1
   },
+  "relation_events": {
+    "max_per_segment": 1,
+    "attempt_chance": 0.4
+  },
   "events": [
     {
       "id": "train_breakthrough",
@@ -756,6 +760,12 @@
           "target": "subject",
           "min": -3.0,
           "max": -3.0
+        },
+        {
+          "type": "relationship",
+          "target": "subject",
+          "min": -10.0,
+          "max": -10.0
         }
       ],
       "options": [],
@@ -969,6 +979,12 @@
           "target": "club",
           "min": -20000.0,
           "max": -12500.0
+        },
+        {
+          "type": "relationship",
+          "target": "starters",
+          "min": 5.0,
+          "max": 5.0
         }
       ],
       "options": [],
@@ -1284,6 +1300,12 @@
               "target": "subject",
               "min": 5.0,
               "max": 5.0
+            },
+            {
+              "type": "relationship",
+              "target": "subject",
+              "min": 5.0,
+              "max": 5.0
             }
           ]
         },
@@ -1295,11 +1317,668 @@
               "target": "subject",
               "min": -6.0,
               "max": -6.0
+            },
+            {
+              "type": "relationship",
+              "target": "subject",
+              "min": -5.0,
+              "max": -5.0
             }
           ]
         }
       ],
       "default_option": 1
+    },
+    {
+      "id": "rel_cold_war",
+      "kind": "relation",
+      "tone": "bad",
+      "action": "",
+      "subject": "pair",
+      "weight": 3.0,
+      "chance": 0.5,
+      "title_key": "evt.rel_cold_war.title",
+      "text_key": "evt.rel_cold_war.text",
+      "conditions": [
+        {
+          "type": "pair_relation_at_most",
+          "value": -20.0,
+          "trait": ""
+        }
+      ],
+      "effects": [
+        {
+          "type": "familiarity",
+          "target": "subject",
+          "min": -6.0,
+          "max": -6.0
+        },
+        {
+          "type": "mood",
+          "target": "subject",
+          "min": -4.0,
+          "max": -4.0
+        },
+        {
+          "type": "relationship",
+          "target": "subject",
+          "min": -5.0,
+          "max": -5.0
+        }
+      ],
+      "options": [],
+      "default_option": 0
+    },
+    {
+      "id": "rel_blame",
+      "kind": "relation",
+      "tone": "bad",
+      "action": "",
+      "subject": "pair",
+      "weight": 3.0,
+      "chance": 0.6,
+      "title_key": "evt.rel_blame.title",
+      "text_key": "evt.rel_blame.text",
+      "conditions": [
+        {
+          "type": "pair_relation_at_most",
+          "value": -20.0,
+          "trait": ""
+        },
+        {
+          "type": "recent_loss_streak",
+          "value": 1.0,
+          "trait": ""
+        }
+      ],
+      "effects": [
+        {
+          "type": "relationship",
+          "target": "subject",
+          "min": -10.0,
+          "max": -10.0
+        },
+        {
+          "type": "stress",
+          "target": "subject",
+          "min": 5.0,
+          "max": 5.0
+        }
+      ],
+      "options": [],
+      "default_option": 0
+    },
+    {
+      "id": "rel_stream_diss",
+      "kind": "relation",
+      "tone": "bad",
+      "action": "",
+      "subject": "pair",
+      "weight": 2.0,
+      "chance": 0.5,
+      "title_key": "evt.rel_stream_diss.title",
+      "text_key": "evt.rel_stream_diss.text",
+      "conditions": [
+        {
+          "type": "pair_relation_at_most",
+          "value": -40.0,
+          "trait": ""
+        }
+      ],
+      "effects": [
+        {
+          "type": "relationship",
+          "target": "subject",
+          "min": -8.0,
+          "max": -8.0
+        },
+        {
+          "type": "player_popularity",
+          "target": "subject",
+          "min": 2.0,
+          "max": 2.0
+        },
+        {
+          "type": "club_popularity",
+          "target": "club",
+          "min": 1.0,
+          "max": 1.0
+        }
+      ],
+      "options": [],
+      "default_option": 0
+    },
+    {
+      "id": "rel_rivals_to_friends",
+      "kind": "relation",
+      "tone": "good",
+      "action": "",
+      "subject": "pair",
+      "weight": 1.0,
+      "chance": 0.3,
+      "title_key": "evt.rel_rivals_to_friends.title",
+      "text_key": "evt.rel_rivals_to_friends.text",
+      "conditions": [
+        {
+          "type": "pair_relation_at_most",
+          "value": -20.0,
+          "trait": ""
+        },
+        {
+          "type": "recent_win_rate_above",
+          "value": 60.0,
+          "trait": ""
+        }
+      ],
+      "effects": [
+        {
+          "type": "relationship",
+          "target": "subject",
+          "min": 50.0,
+          "max": 50.0
+        },
+        {
+          "type": "mood",
+          "target": "subject",
+          "min": 6.0,
+          "max": 6.0
+        }
+      ],
+      "options": [],
+      "default_option": 0
+    },
+    {
+      "id": "rel_duo_queue",
+      "kind": "relation",
+      "tone": "good",
+      "action": "",
+      "subject": "pair",
+      "weight": 3.0,
+      "chance": 0.5,
+      "title_key": "evt.rel_duo_queue.title",
+      "text_key": "evt.rel_duo_queue.text",
+      "conditions": [
+        {
+          "type": "pair_relation_at_least",
+          "value": 20.0,
+          "trait": ""
+        }
+      ],
+      "effects": [
+        {
+          "type": "familiarity",
+          "target": "subject",
+          "min": 5.0,
+          "max": 5.0
+        },
+        {
+          "type": "mood",
+          "target": "subject",
+          "min": 3.0,
+          "max": 3.0
+        },
+        {
+          "type": "relationship",
+          "target": "subject",
+          "min": 3.0,
+          "max": 3.0
+        }
+      ],
+      "options": [],
+      "default_option": 0
+    },
+    {
+      "id": "rel_heart_to_heart",
+      "kind": "relation",
+      "tone": "good",
+      "action": "",
+      "subject": "pair",
+      "weight": 2.0,
+      "chance": 0.5,
+      "title_key": "evt.rel_heart_to_heart.title",
+      "text_key": "evt.rel_heart_to_heart.text",
+      "conditions": [
+        {
+          "type": "pair_relation_at_least",
+          "value": 60.0,
+          "trait": ""
+        }
+      ],
+      "effects": [
+        {
+          "type": "stress",
+          "target": "subject",
+          "min": -8.0,
+          "max": -8.0
+        },
+        {
+          "type": "relationship",
+          "target": "subject",
+          "min": 3.0,
+          "max": 3.0
+        }
+      ],
+      "options": [],
+      "default_option": 0
+    },
+    {
+      "id": "rel_cp_born_sweet",
+      "kind": "relation",
+      "tone": "good",
+      "action": "",
+      "subject": "pair",
+      "weight": 3.0,
+      "chance": 0.4,
+      "title_key": "evt.rel_cp_born_sweet.title",
+      "text_key": "evt.rel_cp_born_sweet.text",
+      "conditions": [
+        {
+          "type": "pair_relation_at_least",
+          "value": 30.0,
+          "trait": ""
+        },
+        {
+          "type": "pair_popularity_at_least",
+          "value": 35.0,
+          "trait": ""
+        },
+        {
+          "type": "pair_cp_is",
+          "value": 0.0,
+          "trait": ""
+        },
+        {
+          "type": "team_cp_below",
+          "value": 2.0,
+          "trait": ""
+        }
+      ],
+      "effects": [
+        {
+          "type": "cp_set",
+          "target": "subject",
+          "min": 1.0,
+          "max": 1.0
+        },
+        {
+          "type": "player_popularity",
+          "target": "subject",
+          "min": 4.0,
+          "max": 4.0
+        },
+        {
+          "type": "club_popularity",
+          "target": "club",
+          "min": 1.0,
+          "max": 1.0
+        }
+      ],
+      "options": [],
+      "default_option": 0
+    },
+    {
+      "id": "rel_cp_born_rival",
+      "kind": "relation",
+      "tone": "good",
+      "action": "",
+      "subject": "pair",
+      "weight": 3.0,
+      "chance": 0.4,
+      "title_key": "evt.rel_cp_born_rival.title",
+      "text_key": "evt.rel_cp_born_rival.text",
+      "conditions": [
+        {
+          "type": "pair_relation_at_most",
+          "value": -30.0,
+          "trait": ""
+        },
+        {
+          "type": "pair_popularity_at_least",
+          "value": 35.0,
+          "trait": ""
+        },
+        {
+          "type": "pair_cp_is",
+          "value": 0.0,
+          "trait": ""
+        },
+        {
+          "type": "team_cp_below",
+          "value": 2.0,
+          "trait": ""
+        }
+      ],
+      "effects": [
+        {
+          "type": "cp_set",
+          "target": "subject",
+          "min": 2.0,
+          "max": 2.0
+        },
+        {
+          "type": "player_popularity",
+          "target": "subject",
+          "min": 4.0,
+          "max": 4.0
+        },
+        {
+          "type": "club_popularity",
+          "target": "club",
+          "min": 1.0,
+          "max": 1.0
+        }
+      ],
+      "options": [],
+      "default_option": 0
+    },
+    {
+      "id": "rel_cp_sugar",
+      "kind": "relation",
+      "tone": "good",
+      "action": "",
+      "subject": "pair",
+      "weight": 3.0,
+      "chance": 0.6,
+      "title_key": "evt.rel_cp_sugar.title",
+      "text_key": "evt.rel_cp_sugar.text",
+      "conditions": [
+        {
+          "type": "pair_cp_is",
+          "value": 1.0,
+          "trait": ""
+        }
+      ],
+      "effects": [
+        {
+          "type": "player_popularity",
+          "target": "subject",
+          "min": 3.0,
+          "max": 3.0
+        },
+        {
+          "type": "club_popularity",
+          "target": "club",
+          "min": 1.0,
+          "max": 1.0
+        }
+      ],
+      "options": [],
+      "default_option": 0
+    },
+    {
+      "id": "rel_cp_rivalry",
+      "kind": "relation",
+      "tone": "good",
+      "action": "",
+      "subject": "pair",
+      "weight": 3.0,
+      "chance": 0.6,
+      "title_key": "evt.rel_cp_rivalry.title",
+      "text_key": "evt.rel_cp_rivalry.text",
+      "conditions": [
+        {
+          "type": "pair_cp_is",
+          "value": 2.0,
+          "trait": ""
+        }
+      ],
+      "effects": [
+        {
+          "type": "player_popularity",
+          "target": "subject",
+          "min": 3.0,
+          "max": 3.0
+        },
+        {
+          "type": "relationship",
+          "target": "subject",
+          "min": -3.0,
+          "max": -3.0
+        }
+      ],
+      "options": [],
+      "default_option": 0
+    },
+    {
+      "id": "choice_cp_fanservice",
+      "kind": "choice",
+      "tone": "neutral",
+      "action": "",
+      "subject": "pair",
+      "weight": 2.0,
+      "chance": 1.0,
+      "title_key": "evt.choice_cp_fanservice.title",
+      "text_key": "evt.choice_cp_fanservice.text",
+      "conditions": [
+        {
+          "type": "pair_is_cp",
+          "value": 0.0,
+          "trait": ""
+        }
+      ],
+      "effects": [],
+      "options": [
+        {
+          "label_key": "evt.choice_cp_fanservice.opt0",
+          "effects": [
+            {
+              "type": "player_popularity",
+              "target": "subject",
+              "min": 3.0,
+              "max": 3.0
+            },
+            {
+              "type": "stress",
+              "target": "subject",
+              "min": 6.0,
+              "max": 6.0
+            }
+          ]
+        },
+        {
+          "label_key": "evt.choice_cp_fanservice.opt1",
+          "effects": [
+            {
+              "type": "player_popularity",
+              "target": "subject",
+              "min": -2.0,
+              "max": -2.0
+            },
+            {
+              "type": "mood",
+              "target": "subject",
+              "min": 3.0,
+              "max": 3.0
+            }
+          ]
+        }
+      ],
+      "default_option": 0
+    },
+    {
+      "id": "choice_feud_mediate",
+      "kind": "choice",
+      "tone": "neutral",
+      "action": "",
+      "subject": "pair",
+      "weight": 2.0,
+      "chance": 1.0,
+      "title_key": "evt.choice_feud_mediate.title",
+      "text_key": "evt.choice_feud_mediate.text",
+      "conditions": [
+        {
+          "type": "pair_relation_at_most",
+          "value": -60.0,
+          "trait": ""
+        }
+      ],
+      "effects": [],
+      "options": [
+        {
+          "label_key": "evt.choice_feud_mediate.opt0",
+          "effects": [
+            {
+              "type": "funds",
+              "target": "club",
+              "min": -3000.0,
+              "max": -3000.0
+            },
+            {
+              "type": "relationship",
+              "target": "subject",
+              "min": 20.0,
+              "max": 20.0
+            }
+          ]
+        },
+        {
+          "label_key": "evt.choice_feud_mediate.opt1",
+          "effects": [
+            {
+              "type": "familiarity",
+              "target": "subject",
+              "min": -5.0,
+              "max": -5.0
+            },
+            {
+              "type": "relationship",
+              "target": "subject",
+              "min": 5.0,
+              "max": 5.0
+            }
+          ]
+        },
+        {
+          "label_key": "evt.choice_feud_mediate.opt2",
+          "effects": [
+            {
+              "type": "relationship",
+              "target": "subject",
+              "min": -5.0,
+              "max": -5.0
+            }
+          ]
+        }
+      ],
+      "default_option": 2
+    },
+    {
+      "id": "trig_cp_collapse",
+      "kind": "trigger",
+      "tone": "bad",
+      "action": "",
+      "subject": "pair",
+      "weight": 1.0,
+      "chance": 1.0,
+      "title_key": "evt.trig_cp_collapse.title",
+      "text_key": "evt.trig_cp_collapse.text",
+      "conditions": [
+        {
+          "type": "pair_cp_is",
+          "value": 1.0,
+          "trait": ""
+        },
+        {
+          "type": "pair_relation_at_most",
+          "value": -0.5,
+          "trait": ""
+        }
+      ],
+      "effects": [
+        {
+          "type": "cp_set",
+          "target": "subject",
+          "min": 0.0,
+          "max": 0.0
+        },
+        {
+          "type": "player_popularity",
+          "target": "subject",
+          "min": -8.0,
+          "max": -8.0
+        },
+        {
+          "type": "club_popularity",
+          "target": "club",
+          "min": -2.0,
+          "max": -2.0
+        }
+      ],
+      "options": [],
+      "default_option": 0
+    },
+    {
+      "id": "trig_cp_reconcile",
+      "kind": "trigger",
+      "tone": "good",
+      "action": "",
+      "subject": "pair",
+      "weight": 1.0,
+      "chance": 1.0,
+      "title_key": "evt.trig_cp_reconcile.title",
+      "text_key": "evt.trig_cp_reconcile.text",
+      "conditions": [
+        {
+          "type": "pair_cp_is",
+          "value": 2.0,
+          "trait": ""
+        },
+        {
+          "type": "pair_relation_at_least",
+          "value": 40.0,
+          "trait": ""
+        }
+      ],
+      "effects": [
+        {
+          "type": "cp_set",
+          "target": "subject",
+          "min": 1.0,
+          "max": 1.0
+        },
+        {
+          "type": "player_popularity",
+          "target": "subject",
+          "min": 5.0,
+          "max": 5.0
+        }
+      ],
+      "options": [],
+      "default_option": 0
+    },
+    {
+      "id": "trig_cp_split",
+      "kind": "trigger",
+      "tone": "bad",
+      "action": "",
+      "subject": "player",
+      "weight": 1.0,
+      "chance": 1.0,
+      "title_key": "evt.trig_cp_split.title",
+      "text_key": "evt.trig_cp_split.text",
+      "conditions": [
+        {
+          "type": "cp_partner_left",
+          "value": 0.0,
+          "trait": ""
+        }
+      ],
+      "effects": [
+        {
+          "type": "mood",
+          "target": "subject",
+          "min": -8.0,
+          "max": -8.0
+        },
+        {
+          "type": "club_popularity",
+          "target": "club",
+          "min": -2.0,
+          "max": -2.0
+        }
+      ],
+      "options": [],
+      "default_option": 0
     }
   ]
 }

@@ -124,6 +124,12 @@ namespace EsportsManager.Leagues
         public bool InCrisis => CrisisSegmentsLeft > 0;
         /// <summary>This year's totals for the wage index.</summary>
         public ClubLedger Ledger { get; internal set; } = new ClubLedger();
+
+        /// <summary>Kit (design/gdd/appearance.md 3.4); null until first needed (GameSession.KitOf gives AI clubs a random one).</summary>
+        public EsportsManager.Avatars.Kit Kit { get; internal set; }
+
+        /// <summary>True once the player designed this club's kit (the first design is free, later ones cost a fee).</summary>
+        public bool KitCustomized { get; internal set; }
         /// <summary>Last year's totals (year review).</summary>
         public ClubLedger LastLedger { get; internal set; }
 
